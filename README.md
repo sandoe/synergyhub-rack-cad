@@ -94,11 +94,12 @@ Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Pa
 
 | Fil | Indhold | Format |
 | :--- | :--- | :--- |
-| [panel_a_2u_wood_5mm.dxf](lasercut-wood-5mm/panel_a_2u_wood_5mm.dxf) | Panel A (2U, 7 samlede dele: FG-30G + FS-108F + 2× RPi 5) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_a_2u_wood_5mm.dxf](lasercut-wood-5mm/panel_a_2u_wood_5mm.dxf) | Panel A (2U, 8 samlede dele inkl. `A8_RPi_Mid_Shelf` mellem de 2 RPi 5: FG-30G + FS-108F + 2× RPi 5) | 1:1 DXF (`CUT` / `ENGRAVE`) |
 | [panel_c_1u_wood_5mm.dxf](lasercut-wood-5mm/panel_c_1u_wood_5mm.dxf) | Panel C (1U, 5 dele: UCG-Fiber) | 1:1 DXF (`CUT` / `ENGRAVE`) |
 | [panel_d_1u_wood_5mm.dxf](lasercut-wood-5mm/panel_d_1u_wood_5mm.dxf) | Panel D (1U, 6 dele inkl. TX/RX-skillevæg: Data Diode) | 1:1 DXF (`CUT` / `ENGRAVE`) |
 | [kerf_test_comb_5mm.dxf](lasercut-wood-5mm/kerf_test_comb_5mm.dxf) | Kerf-testkam (4,60–5,20 mm slidsbredde + 5 mm testtap) | 1:1 DXF (`CUT` / `ENGRAVE`) |
-| [lasercut_wood_5mm_guide.pdf](lasercut-wood-5mm/lasercut_wood_5mm_guide.pdf) | A3-samlevejledning & skæreoversigt | PDF · [PNG](lasercut-wood-5mm/lasercut_wood_5mm_guide.png) |
+| [samlemanual_5mm_trae.pdf](lasercut-wood-5mm/samlemanual_5mm_trae.pdf) | Komplet trin-for-trin samlemanual (LaTeX + TikZ) | PDF · [LaTeX (.tex)](lasercut-wood-5mm/samlemanual_5mm_trae.tex) |
+| [lasercut_wood_5mm_guide.pdf](lasercut-wood-5mm/lasercut_wood_5mm_guide.pdf) | A3-oversigtsark (2D laserskema & 3D samling) | PDF · [PNG](lasercut-wood-5mm/lasercut_wood_5mm_guide.png) |
 | Samlede 3D STEP-modeller | [Panel A](lasercut-wood-5mm/panel_a_wood_5mm_assembled.step) · [Panel C](lasercut-wood-5mm/panel_c_wood_5mm_assembled.step) · [Panel D](lasercut-wood-5mm/panel_d_wood_5mm_assembled.step) | STEP (verificeret 0 kollisioner) |
 
 **Monteringstips:** Skær først [kerf_test_comb_5mm.dxf](lasercut-wood-5mm/kerf_test_comb_5mm.dxf) i den konkrete 5 mm plade og justér om nødvendigt `KERF` i [generate_lasercut_wood_5mm.py](generate_lasercut_wood_5mm.py). Saml delene med PVAc-trælim i vinkel og brug brede M6-karosseriskiver (Ø18–20 mm) ved rackskinnerne samt evt. bagstøtte på L-skinner under det 185 mm dybe Panel A.

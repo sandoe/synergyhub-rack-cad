@@ -456,6 +456,11 @@ def build_panel_a() -> tuple[list[tuple[WoodPart2D, tuple, tuple, tuple, tuple]]
     for xdiv in (x_div1, x_div2):
         for ya, yb in div_vert_y:
             fp_cuts.append(RectCut(xdiv - s_w / 2.0, ya + half_k, s_w, (yb - ya) - KERF))
+    # Front tab slot for intermediate RPi shelf A8 (Y in [38.0, 43.0], centered in 14 mm web between RPi #1 & #2)
+    shelf_front_x = (408.0, 433.0)
+    shelf_side_z = [(22.0, 46.0), (72.0, 96.0)]
+    shelf_y0 = 38.00
+    fp_cuts.append(RectCut(shelf_front_x[0] + half_k, shelf_y0 + half_k, (shelf_front_x[1] - shelf_front_x[0]) - KERF, s_w))
 
     fp_a = WoodPart2D(
         name="A1_Faceplate_2U",
@@ -529,11 +534,14 @@ def build_panel_a() -> tuple[list[tuple[WoodPart2D, tuple, tuple, tuple, tuple]]
         cuts=[SlotCut(92.5, 42.0, 56.0, 14.0)],
         engrave_labels=[EngraveLabel(92.5, 16.0, "A3 VENSTRE SIDE (FRONT ->)", 3.0)],
     )
+    sw_r_cuts: list[RectCut | SlotCut | CircleCut] = [SlotCut(142.0, 42.0, 44.0, 14.0)]
+    for za, zb in shelf_side_z:
+        sw_r_cuts.append(RectCut(za + half_k, shelf_y0 + half_k, (zb - za) - KERF, s_w))
     sw_r = WoodPart2D(
         name="A4_Side_Right",
         label="A4: Hoejre Sidevaeg (185 x 78 mm)",
         outer_poly=side_poly,
-        cuts=[SlotCut(92.5, 42.0, 56.0, 14.0)],
+        cuts=sw_r_cuts,
         engrave_labels=[EngraveLabel(92.5, 16.0, "A4 HOEJRE SIDE (FRONT ->)", 3.0)],
     )
 
@@ -577,12 +585,39 @@ def build_panel_a() -> tuple[list[tuple[WoodPart2D, tuple, tuple, tuple, tuple]]
         cuts=[SlotCut(92.5, 42.0, 52.0, 16.0)],
         engrave_labels=[EngraveLabel(92.5, 15.0, "A6 SKILLEVAEG 1 (FRONT <-)", 3.0)],
     )
+    div2_cuts: list[RectCut | SlotCut | CircleCut] = [SlotCut(142.0, 42.0, 44.0, 16.0)]
+    for za, zb in shelf_side_z:
+        div2_cuts.append(RectCut(za + half_k, shelf_y0 + half_k, (zb - za) - KERF, s_w))
     div2_a = WoodPart2D(
         name="A7_Divider_Right",
         label="A7: Skillevaeg 2 (FS / RPi)",
         outer_poly=div_poly,
-        cuts=[SlotCut(92.5, 42.0, 52.0, 16.0)],
+        cuts=div2_cuts,
         engrave_labels=[EngraveLabel(92.5, 15.0, "A7 SKILLEVAEG 2 (FRONT <-)", 3.0)],
+    )
+
+    # 8. Intermediate RPi 5 Shelf (A8_RPi_Mid_Shelf: Y in [38.0, 43.0], Z in [5.0, 108.0], X in [385.925, 458.80])
+    rpi_shelf_cuts: list[RectCut | SlotCut | CircleCut] = [
+        SlotCut(420.55, 39.5, 30.0, 14.0),  # Airflow slot above RPi #1 active cooler
+    ]
+    for hx in PA_RPI_HX:
+        for hz in PA_RPI_HZ:
+            rpi_shelf_cuts.append(CircleCut(hx, hz, RPI_HOLE_DIA))
+
+    rpi_shelf_a = WoodPart2D(
+        name="A8_RPi_Mid_Shelf",
+        label="A8: RPi5 Mellemhylde (72.9 x 103 mm)",
+        outer_poly=make_notched_plate_poly(
+            x_div2 + T_WOOD / 2.0, T_WOOD, TRAY_X1 - T_WOOD, 108.0,
+            bottom_tabs=[shelf_front_x],
+            left_tabs=shelf_side_z,
+            right_tabs=shelf_side_z,
+            depth=tab_w(T_WOOD),
+        ),
+        cuts=rpi_shelf_cuts,
+        engrave_labels=[
+            EngraveLabel(422.4, 88.0, "A8 RPi #2 HYLDE (Y=38..43)", 2.8),
+        ],
     )
 
     assembly = [
@@ -593,6 +628,7 @@ def build_panel_a() -> tuple[list[tuple[WoodPart2D, tuple, tuple, tuple, tuple]]
         (rw_a, (0.0, 0.0, d - T_WOOD), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
         (div1_a, (x_div1 + T_WOOD / 2.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
         (div2_a, (x_div2 + T_WOOD / 2.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+        (rpi_shelf_a, (0.0, shelf_y0 + T_WOOD, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)),
     ]
     return assembly, U2_H
 
@@ -1071,7 +1107,7 @@ def render_guide(
         ha="center", fontsize=9.5, color="#475569",
     )
 
-    part_colors = ["#E8C99B", "#D9B382", "#CFA36E", "#C99A63", "#DEC08F", "#B88952", "#CCA06B"]
+    part_colors = ["#E8C99B", "#D9B382", "#CFA36E", "#C99A63", "#DEC08F", "#B88952", "#CCA06B", "#E2BB80"]
 
     for row_idx, (title, placements, solids, tray_d) in enumerate(panels_info):
         # Left 56%: 2D nested cut sheet
