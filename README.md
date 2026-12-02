@@ -84,6 +84,25 @@ Kontrollér lagvisningen og pasformen i et prøveprint før den endelige monteri
 | Gummifødder / afstandsklodser | 2,5 mm høje under UCG-Fiber | 4,0 mm høje under MC210CS | Antal er ikke specificeret i generatorens guide |
 | Rackbefæstelse | M6 | M6 | Store skiver eller stålbagplade ved rackørerne; antal tilpasses rackmonteringen |
 
+## Laserskåret 5 mm træplade (Panel A, C og D)
+
+Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Panel D (1U)** i stedet laserskæres i **5,0 mm birkekrydsfiner** (*tap-og-slids / finger joints*, 1:1 DXF med lagene `CUT` (rød) og `ENGRAVE` (grøn)) på under en time.
+
+> **Sikkerhedsbemærkning:** **Panel B (4U DIN-skinne med 230V AC / 24V DC strømforsyning)** skal fortsat udføres i metalplade for elsikkerhed, brandkrav og varmeafledning og er derfor bevidst udeladt af træfilerne.
+
+![Laserskåret 5 mm birkekrydsfiner — oversigt for Panel A, C og D](lasercut-wood-5mm/lasercut_wood_5mm_guide.png)
+
+| Fil | Indhold | Format |
+| :--- | :--- | :--- |
+| [panel_a_2u_wood_5mm.dxf](lasercut-wood-5mm/panel_a_2u_wood_5mm.dxf) | Panel A (2U, 7 samlede dele: FG-30G + FS-108F + 2× RPi 5) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_c_1u_wood_5mm.dxf](lasercut-wood-5mm/panel_c_1u_wood_5mm.dxf) | Panel C (1U, 5 dele: UCG-Fiber) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_d_1u_wood_5mm.dxf](lasercut-wood-5mm/panel_d_1u_wood_5mm.dxf) | Panel D (1U, 6 dele inkl. TX/RX-skillevæg: Data Diode) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [kerf_test_comb_5mm.dxf](lasercut-wood-5mm/kerf_test_comb_5mm.dxf) | Kerf-testkam (4,60–5,20 mm slidsbredde + 5 mm testtap) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [lasercut_wood_5mm_guide.pdf](lasercut-wood-5mm/lasercut_wood_5mm_guide.pdf) | A3-samlevejledning & skæreoversigt | PDF · [PNG](lasercut-wood-5mm/lasercut_wood_5mm_guide.png) |
+| Samlede 3D STEP-modeller | [Panel A](lasercut-wood-5mm/panel_a_wood_5mm_assembled.step) · [Panel C](lasercut-wood-5mm/panel_c_wood_5mm_assembled.step) · [Panel D](lasercut-wood-5mm/panel_d_wood_5mm_assembled.step) | STEP (verificeret 0 kollisioner) |
+
+**Monteringstips:** Skær først [kerf_test_comb_5mm.dxf](lasercut-wood-5mm/kerf_test_comb_5mm.dxf) i den konkrete 5 mm plade og justér om nødvendigt `KERF` i [generate_lasercut_wood_5mm.py](generate_lasercut_wood_5mm.py). Saml delene med PVAc-trælim i vinkel og brug brede M6-karosseriskiver (Ø18–20 mm) ved rackskinnerne samt evt. bagstøtte på L-skinner under det 185 mm dybe Panel A.
+
 ## Komplet 27U-samling og interaktiv viewer
 
 | Indhold | Filer |
@@ -108,6 +127,7 @@ Vieweren har kameravinkler, animeret glasdør, eksploderet visning, lagvalg og k
 | [generate_rack_assembly_3d.py](generate_rack_assembly_3d.py) | Komplet rackmodel og oversigtsark |
 | [generate_detailed_3d_sheets.py](generate_detailed_3d_sheets.py) | Tre detaljerede A3-ark med 3D-visninger |
 | [generate_3dprint_panels.py](generate_3dprint_panels.py) | Printdele til Panel C/D samt samlevejledning |
+| [generate_lasercut_wood_5mm.py](generate_lasercut_wood_5mm.py) | Laserskåret 5 mm træplade til Panel A, C og D (DXF, STEP og A3-guide) |
 | [export_threejs_viewer.py](export_threejs_viewer.py) | GLB og standalone HTML-viewer |
 
 Ret parametrene i kilderne og kør fra projektets rod (`./`). Kommandoen skriver de genererede filer på ny.
@@ -125,6 +145,7 @@ docker run --rm \
     python3 ./generate_rack_assembly_3d.py &&
     python3 ./generate_detailed_3d_sheets.py &&
     python3 ./generate_3dprint_panels.py &&
+    python3 ./generate_lasercut_wood_5mm.py &&
     python3 ./export_threejs_viewer.py
   '
 ```
