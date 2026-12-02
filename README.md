@@ -86,7 +86,7 @@ Kontrollér lagvisningen og pasformen i et prøveprint før den endelige monteri
 
 ## Laserskåret 5 mm træplade (Panel A, C og D)
 
-Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Panel D (1U)** i stedet laserskæres i **5,0 mm birkekrydsfiner** (*tap-og-slids / finger joints*, 1:1 DXF med lagene `CUT` (rød) og `ENGRAVE` (grøn)) på under en time.
+Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Panel D (1U)** i stedet laserskæres i **5,0 mm birkekrydsfiner** (*tap-og-slids / finger joints*, 1:1 DXF med lagene `CUT` (rød) og `ENGRAVE` (grøn), forkompenseret med **`KERF = 0,10 mm`** -> `4,90 mm` slidsbredde) på under en time.
 
 > **Sikkerhedsbemærkning:** **Panel B (4U DIN-skinne med 230V AC / 24V DC strømforsyning)** skal fortsat udføres i metalplade for elsikkerhed, brandkrav og varmeafledning og er derfor bevidst udeladt af træfilerne.
 

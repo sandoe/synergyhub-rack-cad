@@ -119,8 +119,8 @@ Hvert modul samles med præcise tap-og-slids-forbindelser (\textit{finger joints
   \item \textbf{Sk\ae{}r \texttt{kerf\_test\_comb\_5mm.dxf} f\o{}rst:} Testkammen indeholder syv slidser fra \textbf{4,60\,mm til 5,20\,mm} (trin p\aa{} 0,10\,mm) samt én 5\,mm modparts-tap.
   \item \textbf{Vurder pasform:} Skub pladetykkelsen / testtappen ind i slidserne.
   \begin{itemize}[leftmargin=1.2em]
-    \item Hvis 5,0\,mm-slidsen giver et fast, rent trykgreb uden at fl\ae{}kke fineren, er standardfilerne (med \texttt{KERF = 0.00}) klar til brug.
-    \item Hvis samlingerne er for l\o{}se eller for stramme pga. laserstr\aa{}lens snitbredde eller pladens reelle tykkelse (f.eks. 4,8\,mm eller 5,2\,mm), rettes \texttt{T\_WOOD} og/eller \texttt{KERF} \o{}verst i\\ \texttt{generate\_lasercut\_wood\_5mm.py}, og DXF-filerne genereres p\aa{} ny.
+    \item \textbf{Forkompenseret til \texttt{KERF = 0,10\,mm}:} De medf\o{}lgende DXF-filer er allerede genereret med \textbf{0,10\,mm kerf-kompensation} (slidser er tegnet \textbf{4,90\,mm} brede, not-hakkene er indsn\ae{}vret 0,10\,mm, og tappe er udvidet +0,10\,mm), s\aa{} en standard CO$_2$-laser med ca. 0,10\,mm snitbredde giver et pr\ae{}cist prespas uden sl\o{}r.
+    \item Hvis din testkam viser, at krydsfinerens reelle tykkelse eller laserstr\aa{}lens snitbredde afviger (f.eks. 4,8\,mm plade eller 0,20\,mm kerf), rettes \texttt{T\_WOOD} og/eller \texttt{KERF} \o{}verst i\\ \texttt{generate\_lasercut\_wood\_5mm.py}, og DXF-filerne genereres p\aa{} ny.
   \end{itemize}
   \item \textbf{Sk\ae{}r delene og r\o{}d-st\o{}v-aft\o{}r kanter:} Rens let eventuel sod fra tappe med t\o{}r klud eller fin slibesvamp f\o{}r pr\o{}vesamling.
 \end{enumerate}
