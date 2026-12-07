@@ -2,7 +2,10 @@
 """
 SynergyHub Rack CAD — 5.0 mm Laser-Cut Birch Plywood (Panel A, C & D)
 =====================================================================
-Generates interlocking tab-and-slot (finger-joint) 5.0 mm plywood panels for:
+Generates glue-free (limfri) 5.0 mm plywood panels: every tab lands in a CLOSED,
+pulled-in through-mortise (floor at Y = 2.50..7.50 mm, side walls 3.00 mm inside the
+rear-wall edges) and each tray is locked with 4x M3x16 captive-nut T-slot corner bolts.
+Panels:
   - Panel A (2U): FortiGate 30G + FortiSwitch 108F + 2x Raspberry Pi 5 (vertical stack)
   - Panel C (1U): UniFi Cloud Gateway Fiber (UCG-Fiber)
   - Panel D (1U): Optical Data Diode (RPi TX -> 2x MC210CS -> Splitter -> RPi RX)
@@ -84,16 +87,38 @@ TRAY_X0 = 18.80
 TRAY_X1 = 463.80
 TRAY_OUT_W = 445.00   # TRAY_X1 - TRAY_X0
 
+# ---------------------------------------------------------------------------
+# Limfri samling (glue-free): pulled-in closed mortises + M3 T-slot corner locks
+# ---------------------------------------------------------------------------
+Y_FLOOR = 2.50                     # Floor underside -> floor occupies Y in [2.50, 7.50]
+Y_FLOOR_TOP = Y_FLOOR + T_WOOD     # 7.50
+SIDE_INSET = 3.00                  # Side walls pulled inward from rear-wall outer edges
+SW_L_X0 = TRAY_X0 + SIDE_INSET     # 21.80
+SW_L_X1 = SW_L_X0 + T_WOOD         # 26.80
+SW_R_X1 = TRAY_X1 - SIDE_INSET     # 460.80
+SW_R_X0 = SW_R_X1 - T_WOOD         # 455.80
+SW_L_XC = SW_L_X0 + T_WOOD / 2.0   # 24.30 (M3 bolt axis, left)
+SW_R_XC = SW_R_X0 + T_WOOD / 2.0   # 458.30 (M3 bolt axis, right)
+
+M3_HOLE_DIA = 3.20                 # M3 clearance hole in faceplate / rear wall
+TSLOT_SHANK_H = 3.20               # T-slot shank height (M3 shank)
+TSLOT_DEPTH = 11.00                # T-slot depth from mating edge (M3x16 - 5 mm plate)
+TSLOT_NUT_H = 5.60                 # M3 hex nut pocket height (5.5 AF + clearance)
+TSLOT_NUT_U0 = 6.00                # Nut pocket start from mating edge
+TSLOT_NUT_U1 = 8.50                # Nut pocket end from mating edge (2.5 mm wide)
+BOLT_Y_2U = 42.0                   # Bolt height on Panel A (2U)
+BOLT_Y_1U = 22.5                   # Bolt height on Panels C & D (1U)
+
 # Panel A (2U) Cutouts & Holes
 PA_TRAY_D = 185.00
 PA_WALL_H = 78.00
 PA_FG_X0, PA_FG_X1 = 33.55, 176.55
-PA_CUT_FG_Y0, PA_CUT_FG_H = 9.00, 41.50
+PA_CUT_FG_Y0, PA_CUT_FG_H = 10.50, 41.50
 PA_FS_X0, PA_FS_X1 = 193.80, 374.80
-PA_CUT_FS_Y0, PA_CUT_FS_H = 9.00, 31.00
+PA_CUT_FS_Y0, PA_CUT_FS_H = 10.50, 31.00
 PA_RPI_X0, PA_RPI_X1 = 392.05, 449.05
-PA_CUT_RPI1_Y0, PA_CUT_RPI_H = 9.00, 24.00
-PA_CUT_RPI2_Y0 = 47.00
+PA_CUT_RPI1_Y0, PA_CUT_RPI_H = 10.50, 24.00
+PA_CUT_RPI2_Y0 = 48.50
 PA_CUT_R = 1.00
 PA_RPI_HX = [396.05, 445.05]
 PA_RPI_HZ = [10.50, 68.50]
@@ -113,8 +138,8 @@ PD_RPI_TX_X0, PD_RPI_TX_X1 = 44.90, 102.40
 PD_MC_A_X0, PD_MC_A_X1 = 131.00, 227.00
 PD_MC_B_X0, PD_MC_B_X1 = 255.60, 351.60
 PD_RPI_RX_X0, PD_RPI_RX_X1 = 380.20, 437.70
-PD_RPI_Y0, PD_RPI_Y1 = 9.00, 33.00
-PD_MC_Y0, PD_MC_Y1 = 9.00, 37.00
+PD_RPI_Y0, PD_RPI_Y1 = 10.00, 34.00
+PD_MC_Y0, PD_MC_Y1 = 10.00, 38.00
 PD_CUT_R = 1.50
 PD_RPI_TX_HX = [49.15, 98.15]
 PD_RPI_RX_HX = [384.45, 433.45]
@@ -233,11 +258,17 @@ def make_notched_plate_poly(
     left_tabs: list[tuple[float, float]] | None = None,
     right_tabs: list[tuple[float, float]] | None = None,
     depth: float = T_WOOD,
+    left_tslots: list[float] | None = None,
+    right_tslots: list[float] | None = None,
+    tslot_kerf: float = 0.0,
 ) -> list[tuple[float, float]]:
     """
     Build a single closed CCW orthogonal polygon starting at (x0, y0) with
     inward edge notches (depth inward) and/or outward finger tabs (depth outward).
     Intervals along edges must be non-overlapping and strictly inside (x0..x1 / y0..y1).
+
+    left_tslots / right_tslots: centre positions (along y) of M3 captive-nut
+    T-slots opening inward from the left (x0) / right (x1) edge.
     """
     pts: list[tuple[float, float]] = [(x0, y0)]
 
@@ -252,13 +283,16 @@ def make_notched_plate_poly(
     pts.append((x1, y0))
 
     # Right edge: y0 -> y1 at x1 (inward = -depth, outward = +depth)
-    r_feats = []
+    prof = tslot_profile(tslot_kerf)
+    r_feats: list[tuple[float, list[tuple[float, float]]]] = []
     for a, b in (right_notches or []):
-        r_feats.append((a, b, x1 - depth))
+        r_feats.append((a, [(x1, a), (x1 - depth, a), (x1 - depth, b), (x1, b)]))
     for a, b in (right_tabs or []):
-        r_feats.append((a, b, x1 + depth))
-    for a, b, x_feat in sorted(r_feats):
-        pts.extend([(x1, a), (x_feat, a), (x_feat, b), (x1, b)])
+        r_feats.append((a, [(x1, a), (x1 + depth, a), (x1 + depth, b), (x1, b)]))
+    for c in (right_tslots or []):
+        r_feats.append((c, [(x1 - n, c - s) for n, s in prof]))
+    for _, f_pts in sorted(r_feats, key=lambda f: f[0]):
+        pts.extend(f_pts)
     pts.append((x1, y1))
 
     # Top edge: x1 -> x0 at y1 (inward = -depth, outward = +depth)
@@ -272,20 +306,91 @@ def make_notched_plate_poly(
     pts.append((x0, y1))
 
     # Left edge: y1 -> y0 at x0 (inward = +depth, outward = -depth)
-    l_feats = []
+    l_feats: list[tuple[float, list[tuple[float, float]]]] = []
     for a, b in (left_notches or []):
-        l_feats.append((a, b, x0 + depth))
+        l_feats.append((a, [(x0, b), (x0 + depth, b), (x0 + depth, a), (x0, a)]))
     for a, b in (left_tabs or []):
-        l_feats.append((a, b, x0 - depth))
-    for a, b, x_feat in sorted(l_feats, reverse=True):
-        pts.extend([(x0, b), (x_feat, b), (x_feat, a), (x0, a)])
+        l_feats.append((a, [(x0, b), (x0 - depth, b), (x0 - depth, a), (x0, a)]))
+    for c in (left_tslots or []):
+        l_feats.append((c, [(x0 + n, c + s) for n, s in prof]))
+    for _, f_pts in sorted(l_feats, key=lambda f: f[0], reverse=True):
+        pts.extend(f_pts)
 
-    return clean_poly(pts)
+    pts = clean_poly(pts)
+    assert_simple_polygon(pts)
+    return pts
+
+
+def tslot_profile(kerf: float = 0.0) -> list[tuple[float, float]]:
+    """
+    M3 captive-nut T-slot profile as (n = inward depth from edge, s = offset along edge),
+    ordered from +s side to -s side. Kerf-compensated so the burned slot equals nominal:
+      shank 3.2 x 11.0 mm, nut pocket 5.6 x 2.5 mm at n = 6.0 .. 8.5 mm.
+    """
+    hk = kerf / 2.0
+    hs = (TSLOT_SHANK_H - kerf) / 2.0
+    hn = (TSLOT_NUT_H - kerf) / 2.0
+    n1 = TSLOT_NUT_U0 + hk
+    n2 = TSLOT_NUT_U1 - hk
+    L = TSLOT_DEPTH - hk
+    return [
+        (0.0, +hs), (n1, +hs), (n1, +hn), (n2, +hn), (n2, +hs), (L, +hs),
+        (L, -hs), (n2, -hs), (n2, -hn), (n1, -hn), (n1, -hs), (0.0, -hs),
+    ]
+
+
+def _segments_intersect(p1, p2, p3, p4) -> bool:
+    def orient(a, b, c):
+        v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        return 0 if abs(v) < 1e-9 else (1 if v > 0 else -1)
+
+    def on_seg(a, b, c):
+        return min(a[0], b[0]) - 1e-9 <= c[0] <= max(a[0], b[0]) + 1e-9 and min(a[1], b[1]) - 1e-9 <= c[1] <= max(a[1], b[1]) + 1e-9
+
+    o1, o2, o3, o4 = orient(p1, p2, p3), orient(p1, p2, p4), orient(p3, p4, p1), orient(p3, p4, p2)
+    if o1 != o2 and o3 != o4:
+        return True
+    return (o1 == 0 and on_seg(p1, p2, p3)) or (o2 == 0 and on_seg(p1, p2, p4)) or \
+           (o3 == 0 and on_seg(p3, p4, p1)) or (o4 == 0 and on_seg(p3, p4, p2))
+
+
+def assert_simple_polygon(pts: list[tuple[float, float]]) -> None:
+    """Raise if any two non-adjacent edges of the closed polygon touch or cross."""
+    n = len(pts)
+    for i in range(n):
+        a1, a2 = pts[i], pts[(i + 1) % n]
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            if _segments_intersect(a1, a2, pts[j], pts[(j + 1) % n]):
+                raise ValueError(f"Self-intersecting outer polygon: edge {i} {a1}->{a2} vs edge {j}")
 
 
 def kerf_pad_intervals(intervals: list[tuple[float, float]], delta_each_side: float) -> list[tuple[float, float]]:
     """Expand/shrink intervals symmetrically by delta_each_side."""
     return [(a - delta_each_side, b + delta_each_side) for a, b in intervals]
+
+
+def closed_slots_h(intervals: list[tuple[float, float]], v0: float, kerf: float) -> list[RectCut]:
+    """Closed mortise slots lying along u (length = L - kerf) at v in [v0, v0 + T_WOOD] (height = T - kerf)."""
+    hk = kerf / 2.0
+    return [RectCut(a + hk, v0 + hk, (b - a) - kerf, slot_w(T_WOOD, kerf)) for a, b in intervals]
+
+
+def closed_slots_v(u0: float, intervals: list[tuple[float, float]], kerf: float) -> list[RectCut]:
+    """Closed mortise slots lying along v at u in [u0, u0 + T_WOOD]."""
+    hk = kerf / 2.0
+    return [RectCut(u0 + hk, a + hk, slot_w(T_WOOD, kerf), (b - a) - kerf) for a, b in intervals]
+
+
+def side_wall_mortises(intervals_y: list[tuple[float, float]], kerf: float) -> list[RectCut]:
+    """Closed mortises in faceplate / rear wall receiving the pulled-in side-wall tabs."""
+    return closed_slots_v(SW_L_X0, intervals_y, kerf) + closed_slots_v(SW_R_X0, intervals_y, kerf)
+
+
+def m3_bolt_holes(y: float) -> list[CircleCut]:
+    """M3 clearance holes on the side-wall axes (faceplate / rear wall)."""
+    return [CircleCut(SW_L_XC, y, M3_HOLE_DIA), CircleCut(SW_R_XC, y, M3_HOLE_DIA)]
 
 
 # ---------------------------------------------------------------------------
@@ -373,6 +478,47 @@ def part2d_to_local_solid(part: WoodPart2D, thickness: float = T_WOOD) -> Part.S
     return solid
 
 
+def _cut_prism(c: RectCut | SlotCut | CircleCut, depth: float = 1.0) -> Part.Shape:
+    if isinstance(c, RectCut):
+        return _make_rect_extrude_w(c.x0, c.y0, c.w, c.h, c.r, depth)
+    if isinstance(c, SlotCut):
+        return _make_slot_extrude_w(c.cx, c.cy, c.length, c.height, depth)
+    return Part.makeCylinder(c.dia / 2.0, depth, App.Vector(c.cx, c.cy, 0.0))
+
+
+def audit_part_webs(part: WoodPart2D, min_web: float = 1.0) -> tuple[int, float, float]:
+    """
+    2D web audit on the kerf-compensated laser contour: every inner cut must lie fully
+    inside the outer polygon and keep >= min_web solid wood to the outer edge and to
+    every other cut. Returns (n_errors, min_edge_web, min_cut_to_cut_web).
+    """
+    pts = part.outer_poly
+    edges = [Part.makeLine(App.Vector(*pts[i], 0.0), App.Vector(*pts[(i + 1) % len(pts)], 0.0)) for i in range(len(pts))]
+    outer_wire = Part.Wire(edges)
+    outer_prism = Part.Face(outer_wire).extrude(App.Vector(0.0, 0.0, 1.0))
+    prisms = [_cut_prism(c) for c in part.cuts]
+    errors = 0
+    min_edge = math.inf
+    min_cc = math.inf
+    for i, pr in enumerate(prisms):
+        if abs(pr.common(outer_prism).Volume - pr.Volume) > 1e-3:
+            errors += 1
+            print(f"  [WEB] {part.name}: cut #{i} {part.cuts[i]} leaves the outer contour")
+            continue
+        dist = pr.distToShape(outer_wire)[0]
+        min_edge = min(min_edge, dist)
+        if dist < min_web:
+            errors += 1
+            print(f"  [WEB] {part.name}: cut #{i} {part.cuts[i]} only {dist:.2f} mm from outer edge")
+        for j in range(i + 1, len(prisms)):
+            dcc = pr.distToShape(prisms[j])[0]
+            min_cc = min(min_cc, dcc)
+            if dcc < min_web:
+                errors += 1
+                print(f"  [WEB] {part.name}: cuts #{i} & #{j} only {dcc:.2f} mm apart")
+    return errors, min_edge, min_cc
+
+
 def map_solid_to_world(solid: Part.Shape, origin: tuple[float, float, float], u_vec: tuple[float, float, float], v_vec: tuple[float, float, float], w_vec: tuple[float, float, float]) -> Part.Shape:
     """
     Map local (u, v, w) solid to world (X, Y, Z) via affine matrix:
@@ -397,14 +543,16 @@ def map_solid_to_world(solid: Part.Shape, origin: tuple[float, float, float], u_
 # ---------------------------------------------------------------------------
 def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tuple, tuple, tuple]], float]:
     """
-    Panel A (2U, D=185.0):
+    Panel A (2U, D=185.0) — limfri samling (glue-free):
       - Faceplate: Z in [0, 5], X in [0, 482.6], Y in [0, 88.10]
-      - Floor:     Y in [0, 5], X in [23.80, 458.80], Z in [5, 180]
-      - Left Wall: X in [18.80, 23.80], Y in [0, 78], Z in [5, 180]
-      - Right Wall:X in [458.80, 463.80], Y in [0, 78], Z in [5, 180]
+      - Floor:     Y in [2.50, 7.50], X in [26.80, 455.80], Z in [5, 180]
+      - Left Wall: X in [21.80, 26.80], Y in [0, 78], Z in [5, 180]
+      - Right Wall:X in [455.80, 460.80], Y in [0, 78], Z in [5, 180]
       - Rear Wall: Z in [180, 185], X in [18.80, 463.80], Y in [0, 78]
-      - Divider L: X in [182.675, 187.675], Y in [5, 78], Z in [5, 180]
-      - Divider R: X in [380.925, 385.925], Y in [5, 78], Z in [5, 180]
+      - Divider L: X in [182.675, 187.675], Y in [7.50, 78], Z in [5, 180]
+      - Divider R: X in [380.925, 385.925], Y in [7.50, 78], Z in [5, 180]
+      - RPi Shelf: Y in [39.50, 44.50], X in [385.925, 455.80], Z in [5, 108]
+      All tabs land in CLOSED through-mortises; 4x M3x16 T-slot locks at Y = 42.0.
     """
     d = PA_TRAY_D
     h_wall = PA_WALL_H
@@ -414,7 +562,8 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
     floor_front_x = [(179.55, 190.80), (377.80, 389.05)]
     floor_rear_x = [(55.0, 95.0), (130.0, 170.0), (220.0, 265.0), (305.0, 345.0), (405.0, 440.0)]
     floor_side_z = [(30.0, 65.0), (115.0, 150.0)]
-    side_vert_y = [(16.0, 36.0), (48.0, 68.0)]
+    side_vert_y = [(16.0, 34.0), (50.0, 68.0)]
+    bolt_y = BOLT_Y_2U
     div_vert_y = [(22.0, 62.0)]
     div_bot_z = [(30.0, 65.0), (115.0, 150.0)]
 
@@ -431,38 +580,36 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
     fp_cuts.append(RectCut(PA_RPI_X0, PA_CUT_RPI1_Y0, PA_RPI_X1 - PA_RPI_X0, PA_CUT_RPI_H, r=PA_CUT_R))
     fp_cuts.append(RectCut(PA_RPI_X0, PA_CUT_RPI2_Y0, PA_RPI_X1 - PA_RPI_X0, PA_CUT_RPI_H, r=PA_CUT_R))
 
-    # Through-slots for side walls (X = [18.80..23.80] and [458.80..463.80])
-    for ya, yb in side_vert_y:
-        fp_cuts.append(RectCut(TRAY_X0 + half_k, ya + half_k, s_w, (yb - ya) - kerf))
-        fp_cuts.append(RectCut(TRAY_X1 - T_WOOD + half_k, ya + half_k, s_w, (yb - ya) - kerf))
+    # Closed through-mortises for side walls (X = [21.80..26.80] and [455.80..460.80])
+    fp_cuts.extend(side_wall_mortises(side_vert_y, kerf))
+    # Closed through-mortises for floor front tabs (Y = [2.50..7.50], 2.50 mm solid below)
+    fp_cuts.extend(closed_slots_h(floor_front_x, Y_FLOOR, kerf))
+    # M3x16 bolt holes into the side-wall T-slots
+    fp_cuts.extend(m3_bolt_holes(bolt_y))
     # Through-slots for dividers (centered at x_div1, x_div2)
     for xdiv in (x_div1, x_div2):
         for ya, yb in div_vert_y:
             fp_cuts.append(RectCut(xdiv - s_w / 2.0, ya + half_k, s_w, (yb - ya) - kerf))
-    # Front tab slot for intermediate RPi shelf A8 (Y in [38.0, 43.0], centered in 14 mm web between RPi #1 & #2)
+    # Front tab slot for intermediate RPi shelf A8 (Y in [39.5, 44.5], centered in 14 mm web between RPi #1 & #2)
     shelf_front_x = (408.0, 433.0)
     shelf_side_z = [(22.0, 46.0), (72.0, 96.0)]
-    shelf_y0 = 38.00
+    shelf_y0 = 39.50
     fp_cuts.append(RectCut(shelf_front_x[0] + half_k, shelf_y0 + half_k, (shelf_front_x[1] - shelf_front_x[0]) - kerf, s_w))
 
     fp_a = WoodPart2D(
         name="A1_Faceplate_2U",
         label="A1: Frontplade 2U (482.6 x 88.1 mm)",
-        outer_poly=make_notched_plate_poly(
-            0.0, 0.0, PANEL_W, U2_H,
-            bottom_notches=kerf_pad_intervals(floor_front_x, -half_k),
-            depth=T_WOOD,
-        ),
+        outer_poly=make_notched_plate_poly(0.0, 0.0, PANEL_W, U2_H),
         cuts=fp_cuts,
         engrave_labels=[
-            EngraveLabel(105.0, 74.0, "SYNERGYHUB PANEL A - 2U [5mm BIRK]", 3.2),
-            EngraveLabel(105.0, 56.0, "FORTIGATE 30G", 3.0),
-            EngraveLabel(284.0, 46.0, "FORTISWITCH 108F", 3.0),
-            EngraveLabel(420.5, 76.0, "RPi #2 / #1", 2.8),
+            EngraveLabel(105.0, 75.5, "SYNERGYHUB PANEL A - 2U [5mm BIRK]", 3.2),
+            EngraveLabel(105.0, 57.5, "FORTIGATE 30G", 3.0),
+            EngraveLabel(284.0, 47.5, "FORTISWITCH 108F", 3.0),
+            EngraveLabel(420.5, 78.0, "RPi #2 / #1", 2.8),
         ],
     )
 
-    # 2. Floor A (local u=X in [23.80..458.80], v=Z in [5..180], w=Y in [0..5])
+    # 2. Floor A (local u=X in [26.80..455.80], v=Z in [5..180], w -> world Y in [2.50..7.50])
     fl_cuts: list[RectCut | SlotCut | CircleCut] = []
     for hx in PA_RPI_HX:
         for hz in PA_RPI_HZ:
@@ -478,9 +625,9 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
 
     fl_a = WoodPart2D(
         name="A2_Floor",
-        label="A2: Bundplade (445 x 185 mm)",
+        label="A2: Bundplade (439 x 185 mm)",
         outer_poly=make_notched_plate_poly(
-            TRAY_X0 + T_WOOD, T_WOOD, TRAY_X1 - T_WOOD, d - T_WOOD,
+            SW_L_X1, T_WOOD, SW_R_X0, d - T_WOOD,
             bottom_tabs=kerf_pad_intervals(floor_front_x, +half_k),
             top_tabs=kerf_pad_intervals(floor_rear_x, +half_k),
             left_tabs=kerf_pad_intervals(floor_side_z, +half_k),
@@ -495,22 +642,25 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
         ],
     )
 
-    # 3 & 4. Side Walls A
+    # 3 & 4. Side Walls A (closed floor mortises + front/rear M3 T-slots at v = 42.0)
     side_poly = make_notched_plate_poly(
         T_WOOD, 0.0, d - T_WOOD, h_wall,
-        bottom_notches=kerf_pad_intervals(floor_side_z, -half_k),
         left_tabs=kerf_pad_intervals(side_vert_y, +half_k),
         right_tabs=kerf_pad_intervals(side_vert_y, +half_k),
+        left_tslots=[bolt_y],
+        right_tslots=[bolt_y],
+        tslot_kerf=kerf,
         depth=T_WOOD,
     )
+    side_floor_slots = closed_slots_h(floor_side_z, Y_FLOOR, kerf)
     sw_l = WoodPart2D(
         name="A3_Side_Left",
         label="A3: Venstre Sidevaeg (185 x 78 mm)",
         outer_poly=side_poly,
-        cuts=[SlotCut(92.5, 42.0, 56.0, 14.0)],
+        cuts=[SlotCut(92.5, 42.0, 56.0, 14.0)] + side_floor_slots,
         engrave_labels=[EngraveLabel(92.5, 16.0, "A3 VENSTRE SIDE (FRONT ->)", 3.0)],
     )
-    sw_r_cuts: list[RectCut | SlotCut | CircleCut] = [SlotCut(142.0, 42.0, 44.0, 14.0)]
+    sw_r_cuts: list[RectCut | SlotCut | CircleCut] = [SlotCut(142.0, 42.0, 44.0, 14.0)] + side_floor_slots
     for za, zb in shelf_side_z:
         sw_r_cuts.append(RectCut(za + half_k, shelf_y0 + half_k, (zb - za) - kerf, s_w))
     sw_r = WoodPart2D(
@@ -529,24 +679,21 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
     rw_cuts.append(RectCut(50.0, 16.0, 110.0, 42.0, r=3.0))
     rw_cuts.append(RectCut(212.0, 16.0, 142.0, 42.0, r=3.0))
     rw_cuts.append(RectCut(400.0, 16.0, 46.0, 42.0, r=3.0))
+    rw_cuts.extend(closed_slots_h(floor_rear_x, Y_FLOOR, kerf))
+    rw_cuts.extend(side_wall_mortises(side_vert_y, kerf))
+    rw_cuts.extend(m3_bolt_holes(bolt_y))
 
     rw_a = WoodPart2D(
         name="A5_Rear_Wall",
         label="A5: Bagvaeg (445 x 78 mm)",
-        outer_poly=make_notched_plate_poly(
-            TRAY_X0, 0.0, TRAY_X1, h_wall,
-            bottom_notches=kerf_pad_intervals(floor_rear_x, -half_k),
-            left_notches=kerf_pad_intervals(side_vert_y, -half_k),
-            right_notches=kerf_pad_intervals(side_vert_y, -half_k),
-            depth=T_WOOD,
-        ),
+        outer_poly=make_notched_plate_poly(TRAY_X0, 0.0, TRAY_X1, h_wall),
         cuts=rw_cuts,
         engrave_labels=[EngraveLabel(241.3, 66.0, "A5 BAGVAEG PANEL A", 3.2)],
     )
 
     # 6 & 7. Dividers A
     div_poly = make_notched_plate_poly(
-        T_WOOD, T_WOOD, d - T_WOOD, h_wall,
+        T_WOOD, Y_FLOOR_TOP, d - T_WOOD, h_wall,
         bottom_tabs=kerf_pad_intervals(div_bot_z, +half_k),
         left_tabs=kerf_pad_intervals(div_vert_y, +half_k),
         right_tabs=kerf_pad_intervals(div_vert_y, +half_k),
@@ -570,7 +717,7 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
         engrave_labels=[EngraveLabel(92.5, 15.0, "A7 SKILLEVAEG 2 (FRONT <-)", 3.0)],
     )
 
-    # 8. Intermediate RPi 5 Shelf (A8_RPi_Mid_Shelf: Y in [38.0, 43.0], Z in [5.0, 108.0], X in [385.925, 458.80])
+    # 8. Intermediate RPi 5 Shelf (A8_RPi_Mid_Shelf: Y in [39.5, 44.5], Z in [5.0, 108.0], X in [385.925, 455.80])
     rpi_shelf_cuts: list[RectCut | SlotCut | CircleCut] = [
         SlotCut(420.55, 39.5, 30.0, 14.0),  # Airflow slot above RPi #1 active cooler
     ]
@@ -580,9 +727,9 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
 
     rpi_shelf_a = WoodPart2D(
         name="A8_RPi_Mid_Shelf",
-        label="A8: RPi5 Mellemhylde (72.9 x 103 mm)",
+        label="A8: RPi5 Mellemhylde (69.9 x 103 mm)",
         outer_poly=make_notched_plate_poly(
-            x_div2 + T_WOOD / 2.0, T_WOOD, TRAY_X1 - T_WOOD, 108.0,
+            x_div2 + T_WOOD / 2.0, T_WOOD, SW_R_X0, 108.0,
             bottom_tabs=kerf_pad_intervals([shelf_front_x], +half_k),
             left_tabs=kerf_pad_intervals(shelf_side_z, +half_k),
             right_tabs=kerf_pad_intervals(shelf_side_z, +half_k),
@@ -590,15 +737,15 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
         ),
         cuts=rpi_shelf_cuts,
         engrave_labels=[
-            EngraveLabel(422.4, 88.0, "A8 RPi #2 HYLDE (Y=38..43)", 2.8),
+            EngraveLabel(420.9, 88.0, "A8 RPi#2 HYLDE Y=39.5", 2.6),
         ],
     )
 
     assembly = [
         (fp_a, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
-        (fl_a, (0.0, T_WOOD, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)),
-        (sw_l, (TRAY_X0 + T_WOOD, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
-        (sw_r, (TRAY_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+        (fl_a, (0.0, Y_FLOOR_TOP, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)),
+        (sw_l, (SW_L_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+        (sw_r, (SW_R_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
         (rw_a, (0.0, 0.0, d - T_WOOD), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
         (div1_a, (x_div1 + T_WOOD / 2.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
         (div2_a, (x_div2 + T_WOOD / 2.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
@@ -608,15 +755,15 @@ def build_panel_a(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
 
 
 def build_panel_c(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tuple, tuple, tuple]], float]:
-    """Panel C (1U UCG-Fiber, D=145.0): 5 interlocking wood parts."""
+    """Panel C (1U UCG-Fiber, D=145.0): 5 glue-free wood parts (closed mortises + 4x M3 T-slots)."""
     d = PC_TRAY_D
     h_wall = PC_WALL_H
     floor_front_x = [(45.0, 75.0), (95.0, 120.0), (362.6, 387.6), (407.6, 437.6)]
     floor_rear_x = [(45.0, 75.0), (95.0, 120.0), (175.0, 215.0), (267.6, 307.6), (362.6, 387.6), (407.6, 437.6)]
     floor_side_z = [(25.0, 55.0), (85.0, 115.0)]
-    side_vert_y = [(11.0, 31.0)]
+    side_vert_y = [(10.5, 17.5), (27.5, 34.5)]
+    bolt_y = BOLT_Y_1U
 
-    s_w = slot_w(T_WOOD, kerf)
     half_k = kerf / 2.0
 
     # 1. Faceplate C
@@ -625,18 +772,14 @@ def build_panel_c(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
         for sy in U1_SLOT_Y:
             fp_cuts.append(SlotCut(sx, sy, SLOT_L, SLOT_H))
     fp_cuts.append(RectCut(PC_CUT_X0, PC_CUT_Y0, PC_CUT_X1 - PC_CUT_X0, PC_CUT_Y1 - PC_CUT_Y0, r=PC_CUT_R))
-    for ya, yb in side_vert_y:
-        fp_cuts.append(RectCut(TRAY_X0 + half_k, ya + half_k, s_w, (yb - ya) - kerf))
-        fp_cuts.append(RectCut(TRAY_X1 - T_WOOD + half_k, ya + half_k, s_w, (yb - ya) - kerf))
+    fp_cuts.extend(side_wall_mortises(side_vert_y, kerf))
+    fp_cuts.extend(closed_slots_h(floor_front_x, Y_FLOOR, kerf))
+    fp_cuts.extend(m3_bolt_holes(bolt_y))
 
     fp_c = WoodPart2D(
         name="C1_Faceplate_1U",
         label="C1: Frontplade 1U UCG-Fiber (482.6 x 43.65 mm)",
-        outer_poly=make_notched_plate_poly(
-            0.0, 0.0, PANEL_W, U1_H,
-            bottom_notches=kerf_pad_intervals(floor_front_x, -half_k),
-            depth=T_WOOD,
-        ),
+        outer_poly=make_notched_plate_poly(0.0, 0.0, PANEL_W, U1_H),
         cuts=fp_cuts,
         engrave_labels=[
             EngraveLabel(82.5, 22.0, "PANEL C - 1U UCG-FIBER", 3.0),
@@ -651,9 +794,9 @@ def build_panel_c(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
     ]
     fl_c = WoodPart2D(
         name="C2_Floor",
-        label="C2: Bundplade (445 x 145 mm)",
+        label="C2: Bundplade (439 x 145 mm)",
         outer_poly=make_notched_plate_poly(
-            TRAY_X0 + T_WOOD, T_WOOD, TRAY_X1 - T_WOOD, d - T_WOOD,
+            SW_L_X1, T_WOOD, SW_R_X0, d - T_WOOD,
             bottom_tabs=kerf_pad_intervals(floor_front_x, +half_k),
             top_tabs=kerf_pad_intervals(floor_rear_x, +half_k),
             left_tabs=kerf_pad_intervals(floor_side_z, +half_k),
@@ -671,58 +814,62 @@ def build_panel_c(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
     # 3 & 4. Side Walls C
     side_poly = make_notched_plate_poly(
         T_WOOD, 0.0, d - T_WOOD, h_wall,
-        bottom_notches=kerf_pad_intervals(floor_side_z, -half_k),
         left_tabs=kerf_pad_intervals(side_vert_y, +half_k),
         right_tabs=kerf_pad_intervals(side_vert_y, +half_k),
+        left_tslots=[bolt_y],
+        right_tslots=[bolt_y],
+        tslot_kerf=kerf,
         depth=T_WOOD,
     )
+    side_floor_slots = closed_slots_h(floor_side_z, Y_FLOOR, kerf)
     sw_l = WoodPart2D(
         name="C3_Side_Left",
         label="C3: Venstre Sidevaeg (145 x 38 mm)",
         outer_poly=side_poly,
-        engrave_labels=[EngraveLabel(72.5, 19.0, "C3 VENSTRE SIDE", 3.0)],
+        cuts=list(side_floor_slots),
+        engrave_labels=[EngraveLabel(72.5, 22.5, "C3 VENSTRE SIDE", 3.0)],
     )
     sw_r = WoodPart2D(
         name="C4_Side_Right",
         label="C4: Hoejre Sidevaeg (145 x 38 mm)",
         outer_poly=side_poly,
-        engrave_labels=[EngraveLabel(72.5, 19.0, "C4 HOEJRE SIDE", 3.0)],
+        cuts=list(side_floor_slots),
+        engrave_labels=[EngraveLabel(72.5, 22.5, "C4 HOEJRE SIDE", 3.0)],
     )
 
     # 5. Rear Wall C
+    rw_cuts_c: list[RectCut | SlotCut | CircleCut] = [RectCut(145.0, 11.0, 192.6, 20.0, r=2.5)]
+    rw_cuts_c.extend(closed_slots_h(floor_rear_x, Y_FLOOR, kerf))
+    rw_cuts_c.extend(side_wall_mortises(side_vert_y, kerf))
+    rw_cuts_c.extend(m3_bolt_holes(bolt_y))
     rw_c = WoodPart2D(
         name="C5_Rear_Wall",
         label="C5: Bagvaeg (445 x 38 mm)",
-        outer_poly=make_notched_plate_poly(
-            TRAY_X0, 0.0, TRAY_X1, h_wall,
-            bottom_notches=kerf_pad_intervals(floor_rear_x, -half_k),
-            left_notches=kerf_pad_intervals(side_vert_y, -half_k),
-            right_notches=kerf_pad_intervals(side_vert_y, -half_k),
-            depth=T_WOOD,
-        ),
-        cuts=[RectCut(145.0, 11.0, 192.6, 20.0, r=2.5)],
-        engrave_labels=[EngraveLabel(82.5, 19.0, "C5 BAGVAEG", 3.0)],
+        outer_poly=make_notched_plate_poly(TRAY_X0, 0.0, TRAY_X1, h_wall),
+        cuts=rw_cuts_c,
+        engrave_labels=[EngraveLabel(82.5, 22.5, "C5 BAGVAEG", 3.0)],
     )
 
     assembly = [
         (fp_c, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
-        (fl_c, (0.0, T_WOOD, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)),
-        (sw_l, (TRAY_X0 + T_WOOD, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
-        (sw_r, (TRAY_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+        (fl_c, (0.0, Y_FLOOR_TOP, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)),
+        (sw_l, (SW_L_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+        (sw_r, (SW_R_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
         (rw_c, (0.0, 0.0, d - T_WOOD), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
     ]
     return assembly, U1_H
 
 
 def build_panel_d(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tuple, tuple, tuple]], float]:
-    """Panel D (1U Data Diode, D=145.0): 6 interlocking wood parts with TX/RX center rib."""
+    """Panel D (1U Data Diode, D=145.0): 6 glue-free wood parts with TX/RX center rib (closed mortises + 4x M3 T-slots)."""
     d = PD_TRAY_D
     h_wall = PD_WALL_H
     x_div = 241.30
     floor_front_x = [(106.70, 126.70), (355.90, 375.90)]
     floor_rear_x = [(48.0, 78.0), (106.70, 126.70), (165.0, 195.0), (287.6, 317.6), (355.90, 375.90), (404.6, 434.6)]
     floor_side_z = [(25.0, 55.0), (85.0, 115.0)]
-    side_vert_y = [(11.0, 31.0)]
+    side_vert_y = [(10.5, 17.5), (27.5, 34.5)]
+    bolt_y = BOLT_Y_1U
     div_vert_y = [(12.0, 32.0)]
     div_bot_z = [(28.0, 58.0), (88.0, 118.0)]
 
@@ -738,26 +885,22 @@ def build_panel_d(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
     fp_cuts.append(RectCut(PD_MC_A_X0, PD_MC_Y0, PD_MC_A_X1 - PD_MC_A_X0, PD_MC_Y1 - PD_MC_Y0, r=PD_CUT_R))
     fp_cuts.append(RectCut(PD_MC_B_X0, PD_MC_Y0, PD_MC_B_X1 - PD_MC_B_X0, PD_MC_Y1 - PD_MC_Y0, r=PD_CUT_R))
     fp_cuts.append(RectCut(PD_RPI_RX_X0, PD_RPI_Y0, PD_RPI_RX_X1 - PD_RPI_RX_X0, PD_RPI_Y1 - PD_RPI_Y0, r=PD_CUT_R))
-    for ya, yb in side_vert_y:
-        fp_cuts.append(RectCut(TRAY_X0 + half_k, ya + half_k, s_w, (yb - ya) - kerf))
-        fp_cuts.append(RectCut(TRAY_X1 - T_WOOD + half_k, ya + half_k, s_w, (yb - ya) - kerf))
+    fp_cuts.extend(side_wall_mortises(side_vert_y, kerf))
+    fp_cuts.extend(closed_slots_h(floor_front_x, Y_FLOOR, kerf))
+    fp_cuts.extend(m3_bolt_holes(bolt_y))
     for ya, yb in div_vert_y:
         fp_cuts.append(RectCut(x_div - s_w / 2.0, ya + half_k, s_w, (yb - ya) - kerf))
 
     fp_d = WoodPart2D(
         name="D1_Faceplate_1U",
         label="D1: Frontplade 1U Data Diode (482.6 x 43.65 mm)",
-        outer_poly=make_notched_plate_poly(
-            0.0, 0.0, PANEL_W, U1_H,
-            bottom_notches=kerf_pad_intervals(floor_front_x, -half_k),
-            depth=T_WOOD,
-        ),
+        outer_poly=make_notched_plate_poly(0.0, 0.0, PANEL_W, U1_H),
         cuts=fp_cuts,
         engrave_labels=[
-            EngraveLabel(73.65, 38.3, "RPi TX", 2.8),
-            EngraveLabel(179.00, 40.3, "MC210CS A", 2.5),
-            EngraveLabel(303.60, 40.3, "MC210CS B", 2.5),
-            EngraveLabel(408.95, 38.3, "RPi RX", 2.8),
+            EngraveLabel(73.65, 39.5, "RPi TX", 2.8),
+            EngraveLabel(179.00, 41.0, "MC210CS A", 2.5),
+            EngraveLabel(303.60, 41.0, "MC210CS B", 2.5),
+            EngraveLabel(408.95, 39.5, "RPi RX", 2.8),
         ],
     )
 
@@ -776,9 +919,9 @@ def build_panel_d(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
 
     fl_d = WoodPart2D(
         name="D2_Floor",
-        label="D2: Bundplade (445 x 145 mm)",
+        label="D2: Bundplade (439 x 145 mm)",
         outer_poly=make_notched_plate_poly(
-            TRAY_X0 + T_WOOD, T_WOOD, TRAY_X1 - T_WOOD, d - T_WOOD,
+            SW_L_X1, T_WOOD, SW_R_X0, d - T_WOOD,
             bottom_tabs=kerf_pad_intervals(floor_front_x, +half_k),
             top_tabs=kerf_pad_intervals(floor_rear_x, +half_k),
             left_tabs=kerf_pad_intervals(floor_side_z, +half_k),
@@ -796,22 +939,27 @@ def build_panel_d(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
     # 3 & 4. Side Walls D
     side_poly = make_notched_plate_poly(
         T_WOOD, 0.0, d - T_WOOD, h_wall,
-        bottom_notches=kerf_pad_intervals(floor_side_z, -half_k),
         left_tabs=kerf_pad_intervals(side_vert_y, +half_k),
         right_tabs=kerf_pad_intervals(side_vert_y, +half_k),
+        left_tslots=[bolt_y],
+        right_tslots=[bolt_y],
+        tslot_kerf=kerf,
         depth=T_WOOD,
     )
+    side_floor_slots = closed_slots_h(floor_side_z, Y_FLOOR, kerf)
     sw_l = WoodPart2D(
         name="D3_Side_Left",
         label="D3: Venstre Sidevaeg (145 x 38 mm)",
         outer_poly=side_poly,
-        engrave_labels=[EngraveLabel(72.5, 19.0, "D3 TX SIDE", 3.0)],
+        cuts=list(side_floor_slots),
+        engrave_labels=[EngraveLabel(72.5, 22.5, "D3 TX SIDE", 3.0)],
     )
     sw_r = WoodPart2D(
         name="D4_Side_Right",
         label="D4: Hoejre Sidevaeg (145 x 38 mm)",
         outer_poly=side_poly,
-        engrave_labels=[EngraveLabel(72.5, 19.0, "D4 RX SIDE", 3.0)],
+        cuts=list(side_floor_slots),
+        engrave_labels=[EngraveLabel(72.5, 22.5, "D4 RX SIDE", 3.0)],
     )
 
     # 5. Rear Wall D
@@ -820,17 +968,14 @@ def build_panel_d(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
         rw_cuts.append(RectCut(x_div - s_w / 2.0, ya + half_k, s_w, (yb - ya) - kerf))
     rw_cuts.append(RectCut(52.0, 12.0, 165.0, 19.0, r=2.0))
     rw_cuts.append(RectCut(265.6, 12.0, 165.0, 19.0, r=2.0))
+    rw_cuts.extend(closed_slots_h(floor_rear_x, Y_FLOOR, kerf))
+    rw_cuts.extend(side_wall_mortises(side_vert_y, kerf))
+    rw_cuts.extend(m3_bolt_holes(bolt_y))
 
     rw_d = WoodPart2D(
         name="D5_Rear_Wall",
         label="D5: Bagvaeg (445 x 38 mm)",
-        outer_poly=make_notched_plate_poly(
-            TRAY_X0, 0.0, TRAY_X1, h_wall,
-            bottom_notches=kerf_pad_intervals(floor_rear_x, -half_k),
-            left_notches=kerf_pad_intervals(side_vert_y, -half_k),
-            right_notches=kerf_pad_intervals(side_vert_y, -half_k),
-            depth=T_WOOD,
-        ),
+        outer_poly=make_notched_plate_poly(TRAY_X0, 0.0, TRAY_X1, h_wall),
         cuts=rw_cuts,
         engrave_labels=[
             EngraveLabel(134.5, 34.0, "D5 TX ZONE", 2.5),
@@ -841,23 +986,23 @@ def build_panel_d(kerf: float = 0.0) -> tuple[list[tuple[WoodPart2D, tuple, tupl
     # 6. Center Divider D (TX / RX optical isolation rib)
     div_d = WoodPart2D(
         name="D6_Center_Divider",
-        label="D6: Center Skillevaeg TX/RX (145 x 33 mm)",
+        label="D6: Center Skillevaeg TX/RX (145 x 35.5 mm)",
         outer_poly=make_notched_plate_poly(
-            T_WOOD, T_WOOD, d - T_WOOD, h_wall,
+            T_WOOD, Y_FLOOR_TOP, d - T_WOOD, h_wall,
             bottom_tabs=kerf_pad_intervals(div_bot_z, +half_k),
             left_tabs=kerf_pad_intervals(div_vert_y, +half_k),
             right_tabs=kerf_pad_intervals(div_vert_y, +half_k),
             depth=T_WOOD,
         ),
         cuts=[SlotCut(72.5, 22.0, 36.0, 10.0)],
-        engrave_labels=[EngraveLabel(72.5, 10.0, "D6 SKILLEVAEG", 2.8)],
+        engrave_labels=[EngraveLabel(72.5, 12.0, "D6 SKILLEVAEG", 2.8)],
     )
 
     assembly = [
         (fp_d, (0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
-        (fl_d, (0.0, T_WOOD, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)),
-        (sw_l, (TRAY_X0 + T_WOOD, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
-        (sw_r, (TRAY_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+        (fl_d, (0.0, Y_FLOOR_TOP, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)),
+        (sw_l, (SW_L_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
+        (sw_r, (SW_R_X1, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
         (rw_d, (0.0, 0.0, d - T_WOOD), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
         (div_d, (x_div + T_WOOD / 2.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0)),
     ]
@@ -1072,12 +1217,13 @@ def render_guide(
     fig.patch.set_facecolor("#F7F6F2")
 
     fig.suptitle(
-        f"SYNERGYHUB RACK — 5.0 mm LASERSKAARET BIRKEKRYDSFINER (PANEL A, C & D | KERF = {KERF:.2f} mm)",
+        f"SYNERGYHUB RACK — 5.0 mm BIRKEKRYDSFINER, LIMFRI SAMLING (PANEL A, C & D | KERF = {KERF:.2f} mm)",
         fontsize=15, fontweight="bold", color="#1E293B", y=0.975,
     )
     fig.text(
         0.5, 0.948,
-        f"Roed = DXF CUT (KERF={KERF:.2f} mm -> slids {slot_w():.2f} mm)  |  Groen = DXF ENGRAVE  |  Panel B (4U DIN 230V/24V) forbliver i staal/alu",
+        f"Roed = DXF CUT (indtrukne LUKKEDE slidser {slot_w():.2f} mm, tappe +{KERF:.2f} mm)  |  Groen = DXF ENGRAVE  |  "
+        f"4x M3x16 T-slidser pr. panel  |  Panel B (4U DIN 230V/24V) forbliver i staal/alu",
         ha="center", fontsize=9.5, color="#475569",
     )
 
@@ -1117,10 +1263,12 @@ def render_guide(
 
     # Footer Box (cleanly wrapped across 2 lines)
     fig.text(
-        0.04, 0.022,
-        f"SAMLING & MONTERING (KERF={KERF:.2f} mm): 1) Skaar foerst kerf_test_comb_5mm.dxf og tjek pasform paa 5 mm birkekrydsfiner (DXF-filerne her er forkompenseret med KERF={KERF:.2f} mm -> {slot_w():.2f} mm slids).\n"
-        "2) Paafoer PVAc traelim i tap-og-slids samlinger og spaend i vinkel (90 gr).  3) Brug brede M6 skiver (OE18-20 mm) paa rackskinner, og understoet evt. Panel A bagtil paa L-skinner.",
-        fontsize=8.3, color="#1E293B", linespacing=1.45,
+        0.04, 0.012,
+        f"LIMFRI SAMLING (KERF={KERF:.2f} mm): 1) Skaar foerst kerf_test_comb_5mm.dxf og tjek pasform (DXF forkompenseret -> {slot_w():.2f} mm lukkede slidser).\n"
+        f"2) Alle tappe gaar i indtrukne LUKKEDE gennemgaaende slidser: bund Y={Y_FLOOR:.1f}..{Y_FLOOR_TOP:.1f} mm ({Y_FLOOR:.1f} mm massiv kant), sidevaegge {SIDE_INSET:.1f} mm inde.\n"
+        f"3) Saml bund + skillevaegge + sidevaegge i front, luk med bagvaeg; laas 4 hjoerner med M3x16 + M3 moetrik i T-slids (OE{M3_HOLE_DIA:.1f} mm hul, moetrik {TSLOT_NUT_U0:.0f}-{TSLOT_NUT_U1:.1f} mm inde). Ingen lim.  "
+        "4) Brug brede M6 skiver (OE18-20 mm) paa rackskinner; understoet evt. Panel A bagtil paa L-skinner.",
+        fontsize=8.0, color="#1E293B", linespacing=1.35,
         bbox=dict(boxstyle="round,pad=0.5", facecolor="#FEF3C7", edgecolor="#D97706", linewidth=1.0),
     )
 
@@ -1145,6 +1293,7 @@ def main() -> None:
     panels_guide_data = []
     total_collisions = 0
     invalid_solids = 0
+    web_errors = 0
 
     for title, dxf_name, step_name, builder, tray_d in specs:
         print(f"=== Building {title} (nominal 3D check + KERF={KERF:.2f} mm DXF) ===")
@@ -1183,6 +1332,21 @@ def main() -> None:
         # Kerf-compensated geometry (kerf=KERF) for 1:1 laser-cut DXF
         assembly_dxf, _ = builder(kerf=KERF)
         parts_2d_dxf = [part2d for part2d, *_ in assembly_dxf]
+        for p2d in parts_2d_dxf:
+            n_err, m_edge, m_cc = audit_part_webs(p2d)
+            web_errors += n_err
+            print(f"  {p2d.name:20s}: min web to edge={m_edge:6.2f} mm, min web cut-cut={m_cc:6.2f} mm")
+        # Rear-wall check: >= 6 mm solid between side-wall mortises and vent cutouts
+        for p2d in parts_2d_dxf:
+            if "Rear_Wall" not in p2d.name:
+                continue
+            vents = [c for c in p2d.cuts if isinstance(c, RectCut) and c.r > 0.0]
+            side_slots = [c for c in p2d.cuts if isinstance(c, RectCut) and c.r == 0.0
+                          and (abs(c.x0 - (SW_L_X0 + KERF / 2.0)) < 1e-6 or abs(c.x0 - (SW_R_X0 + KERF / 2.0)) < 1e-6)]
+            gap = min(_cut_prism(s).distToShape(_cut_prism(v))[0] for s in side_slots for v in vents)
+            print(f"  {p2d.name:20s}: side mortise <-> vent clear wood = {gap:.2f} mm")
+            if gap < 6.0:
+                web_errors += 1
         dxf_path = out_dir / dxf_name
         placements = export_panel_dxf(dxf_path, title, parts_2d_dxf)
         print(f"  Wrote DXF : {dxf_path.name} (KERF={KERF:.2f} mm, slot={slot_w():.2f} mm)")
@@ -1200,9 +1364,10 @@ def main() -> None:
     render_guide(png_path, pdf_path, panels_guide_data)
     print(f"=== Wrote Guide: {png_path.name} & {pdf_path.name} ===")
 
-    if invalid_solids > 0 or total_collisions > 0:
-        raise RuntimeError(f"Audit failed: invalid_solids={invalid_solids}, total_collisions={total_collisions}")
-    print("ALL 5mm WOOD LASER-CUT PANELS BUILT WITH 0 COLLISIONS AND 100% VALID SOLIDS.")
+    print(f"=== Summary: invalid_solids={invalid_solids}, total_collisions={total_collisions}, web_errors={web_errors} ===")
+    if invalid_solids > 0 or total_collisions > 0 or web_errors > 0:
+        raise RuntimeError(f"Audit failed: invalid_solids={invalid_solids}, total_collisions={total_collisions}, web_errors={web_errors}")
+    print("ALL 5mm WOOD LASER-CUT PANELS BUILT GLUE-FREE WITH 0 COLLISIONS, 100% VALID SOLIDS AND CLEAN WEBS.")
 
 
 if __name__ == "__main__":

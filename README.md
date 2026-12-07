@@ -86,7 +86,7 @@ Kontrollér lagvisningen og pasformen i et prøveprint før den endelige monteri
 
 ## Laserskåret 5 mm træplade (Panel A, C og D)
 
-Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Panel D (1U)** i stedet laserskæres i **5,0 mm birkekrydsfiner** (*tap-og-slids / finger joints*, 1:1 DXF med lagene `CUT` (rød) og `ENGRAVE` (grøn), forkompenseret med **`KERF = 0,10 mm`** -> `4,90 mm` slidsbredde) på under en time.
+Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Panel D (1U)** i stedet laserskæres i **5,0 mm birkekrydsfiner** til **limfri samling** (*indtrukne lukkede indstikshuller `2,50 mm` fra bundkant og `3,00 mm` fra sidekanter + `4× M3×16 mm` T-slids-hjørnelåse pr. panel*, 1:1 DXF med lagene `CUT` (rød) og `ENGRAVE` (grøn), forkompenseret med **`KERF = 0,10 mm`** -> `4,90 mm` slidsbredde) på under en time.
 
 > **Sikkerhedsbemærkning:** **Panel B (4U DIN-skinne med 230V AC / 24V DC strømforsyning)** skal fortsat udføres i metalplade for elsikkerhed, brandkrav og varmeafledning og er derfor bevidst udeladt af træfilerne.
 
@@ -102,7 +102,7 @@ Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Pa
 | [lasercut_wood_5mm_guide.pdf](lasercut-wood-5mm/lasercut_wood_5mm_guide.pdf) | A3-oversigtsark (2D laserskema & 3D samling) | PDF · [PNG](lasercut-wood-5mm/lasercut_wood_5mm_guide.png) |
 | Samlede 3D STEP-modeller | [Panel A](lasercut-wood-5mm/panel_a_wood_5mm_assembled.step) · [Panel C](lasercut-wood-5mm/panel_c_wood_5mm_assembled.step) · [Panel D](lasercut-wood-5mm/panel_d_wood_5mm_assembled.step) | STEP (verificeret 0 kollisioner) |
 
-**Monteringstips:** Skær først [kerf_test_comb_5mm.dxf](lasercut-wood-5mm/kerf_test_comb_5mm.dxf) i den konkrete 5 mm plade og justér om nødvendigt `KERF` i [generate_lasercut_wood_5mm.py](generate_lasercut_wood_5mm.py). Saml delene med PVAc-trælim i vinkel og brug brede M6-karosseriskiver (Ø18–20 mm) ved rackskinnerne samt evt. bagstøtte på L-skinner under det 185 mm dybe Panel A.
+**Monteringstips:** Skær først [kerf_test_comb_5mm.dxf](lasercut-wood-5mm/kerf_test_comb_5mm.dxf) i den konkrete 5 mm plade (DXF-filerne er prækompenseret til `KERF = 0,10 mm`). Klik delene sammen i de lukkede indstikshuller, og spænd hvert panel sammen **uden lim** med 4× **M3 × 16 mm** bolte og møtrikker i T-slidserne (se [samlemanual_5mm_trae.pdf](lasercut-wood-5mm/samlemanual_5mm_trae.pdf)). Brug brede M6-karosseriskiver (Ø18–20 mm) ved rackskinnerne samt evt. bagstøtte på L-skinner under det 185 mm dybe Panel A.
 
 ## Komplet 27U-samling og interaktiv viewer
 

@@ -22,7 +22,7 @@
   colorlinks=true,
   linkcolor=blue!50!black,
   urlcolor=blue!50!black,
-  pdftitle={SynergyHub Rack - Samlemanual til 5 mm laserskaaret birkekrydsfiner},
+  pdftitle={SynergyHub Rack - Limfri samlemanual til 5 mm laserskaaret birkekrydsfiner},
   pdfauthor={Aarhus Maskinmesterskole / SynergyHub}
 }
 
@@ -50,9 +50,9 @@
 \begin{document}
 
 \begin{center}
-  {\LARGE\bfseries SynergyHub 19'' Rack --- Samlemanual}\\[4pt]
-  {\large Lasersk\aa{}ret 5,0\,mm birkekrydsfiner (Panel A, C og D)}\\[6pt]
-  {\small Rev. 1.0 \quad|\quad 19'' EIA-310 rackmoduler \quad|\quad Skala 1:1 DXF + 3D STEP}
+  {\LARGE\bfseries SynergyHub 19'' Rack --- Limfri Samlemanual}\\[4pt]
+  {\large Lasersk\aa{}ret 5,0\,mm birkekrydsfiner med indtrukne lukkede slidser og M3 T-slidser}\\[6pt]
+  {\small Rev. 2.0 (Limfri konstruktion) \quad|\quad \texttt{KERF = 0,10\,mm} \quad|\quad Panel A, C og D}
 \end{center}
 
 \vspace{4pt}
@@ -69,171 +69,170 @@
 \vspace{6pt}
 
 % ===========================================================================
-\section{Overblik, filer og stykliste (BOM)}
+\section{Limfrit princip, overblik og stykliste (BOM)}
 % ===========================================================================
 
-Hvert modul samles med præcise tap-og-slids-forbindelser (\textit{finger joints}) uden behov for
-3D-printede plastbeslag. Alle 19 enkeltdele er genereret fra den samme parametriske model\\
-(\texttt{generate\_lasercut\_wood\_5mm.py}) og verificeret i FreeCAD uden kollisioner.
+Alle tre moduler er konstrueret til \textbf{ren mekanisk samling uden lim}. Alle tidligere \aa{}bne
+kanthakker er trukket ind i pladerne som \textbf{lukkede gennemg\aa{}ende indstikshuller}:
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Bundplade indtrukket 2,50\,mm:} Bundpladerne sidder i h\o{}jden $Y = 2,50\text{--}7,50$\,mm, s\aa{} alle bundslidser i frontplader, sidev\ae{}gge og bagv\ae{}gge har \textbf{2,50\,mm massivt birk} hele vejen under sig og ikke kan tr\ae{}kkes ned eller ud.
+  \item \textbf{Sidev\ae{}gge indtrukket 3,00\,mm:} Sidev\ae{}ggene sidder 3,00\,mm inden for bagv\ae{}ggens sidekanter ($X=21,80\text{--}26,80$\,mm og $455,80\text{--}460,80$\,mm), s\aa{} bagv\ae{}ggens sidetap-huller er helt lukkede med \textbf{3,00\,mm massiv kant} udenom.
+  \item \textbf{4$\times$ M3 T-slids-hj\o{}rnel\aa{}se pr. panel:} Hvert hj\o{}rne (front/bag, venstre/h\o{}jre) sp\ae{}ndes sammen med én \textbf{M3$\times$16\,mm skrue + M3-m\o{}trik} i sidev\ae{}ggens T-slids (\texttt{T-slot}). Kassen kan dermed skrues op, adskilles og genmonteres p\aa{} f\aa{} minutter helt uden lim.
+\end{itemize}
 
 \begin{table}[h!]
   \centering
-  \caption{Oversigt over lasermoduler i 5,0\,mm birkekrydsfiner}
-  \begin{tabular}{@{}llccp{6.4cm}@{}}
+  \caption{Oversigt over lasermoduler i 5,0\,mm birkekrydsfiner (limfri Rev. 2.0)}
+  \begin{tabular}{@{}llcccp{5.2cm}@{}}
     \toprule
-    \textbf{Modul} & \textbf{Udstyr} & \textbf{Dele} & \textbf{Dybde} & \textbf{DXF-filnavn} \\
+    \textbf{Modul} & \textbf{Udstyr} & \textbf{Dele} & \textbf{Dybde} & \textbf{M3-l\aa{}se} & \textbf{DXF-filnavn} \\
     \midrule
-    Testkam & Kerf-kalibrering & 2 & --- & \texttt{kerf\_test\_comb\_5mm.dxf} \\
-    Panel A (2U) & FG-30G + FS-108F + 2$\times$ RPi 5 & 8 & 185\,mm & \texttt{panel\_a\_2u\_wood\_5mm.dxf} \\
-    Panel C (1U) & UniFi UCG-Fiber & 5 & 145\,mm & \texttt{panel\_c\_1u\_wood\_5mm.dxf} \\
-    Panel D (1U) & Data Diode (2$\times$ RPi 5, 2$\times$ MC210CS, splitter) & 6 & 145\,mm & \texttt{panel\_d\_1u\_wood\_5mm.dxf} \\
+    Testkam & Kerf-kalibrering & 2 & --- & --- & \texttt{kerf\_test\_comb\_5mm.dxf} \\
+    Panel A (2U) & FG-30G + FS-108F + 2$\times$ RPi 5 & 8 & 185\,mm & 4 & \texttt{panel\_a\_2u\_wood\_5mm.dxf} \\
+    Panel C (1U) & UniFi UCG-Fiber & 5 & 145\,mm & 4 & \texttt{panel\_c\_1u\_wood\_5mm.dxf} \\
+    Panel D (1U) & Data Diode (2$\times$ RPi, 2$\times$ MC, splitter) & 6 & 145\,mm & 4 & \texttt{panel\_d\_1u\_wood\_5mm.dxf} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{Materialer, lim og hardware}
+\subsection{Materialer og bef\ae{}stelse (ingen lim)}
 \begin{itemize}[leftmargin=1.4em]
-  \item \textbf{Plademateriale:} 5,0\,mm god kvalitet birkekrydsfiner (plan, minimal krumning). Alle tre moduler kan typisk ligge p\aa{} én 1200$\times$900\,mm plade (eller opdelt p\aa{} tre 900$\times$450\,mm plader).
-  \item \textbf{Tr\ae{}lim \& klemmer:} Almindelig PVAc-tr\ae{}lim (hvid snedkerlim), en vinkel (90$^\circ$), malertape eller skruetvinger samt en fugtig klud til overskydende lim.
-  \item \textbf{M2,5 afstandsstykker \& skruer (16 s\ae{}t i alt):} 4\,mm h\o{}je M2,5 messing-afstandsstykker (hun/hun eller han/hun) + 16$\times$ M2,5$\times$6\,mm skruer underfra gennem 5\,mm plade:
+  \item \textbf{Plademateriale:} 5,0\,mm birkekrydsfiner (god planhed). Alle 19 enkeltdele ligger i 1:1 DXF med \texttt{KERF = 0,10\,mm} ($\rightarrow$ 4,90\,mm lukkede slidser).
+  \item \textbf{M3 T-slids hj\o{}rneskruer (12 s\ae{}t i alt):} 12$\times$ \textbf{M3$\times$16\,mm} maskinskruer (cylinder- eller panhoved) + 12$\times$ \textbf{M3 sekskantm\o{}trikker} (DIN 934) samt gerne 12$\times$ M3-skiver under skruehovedet (4 s\ae{}t pr. panel: forrest V/H og bagerst V/H).
+  \item \textbf{M2,5 afstandsstykker \& skruer (16 s\ae{}t i alt):} Gennemg\aa{}ende montage underfra gennem 5\,mm plade med M2,5$\times$8\,mm (eller M2,5$\times$6\,mm) skruer:
   \begin{itemize}[leftmargin=1.2em]
-    \item 4 s\ae{}t i bundplade \texttt{A2\_Floor} til \textbf{RPi \#1} (nederst).
-    \item 4 s\ae{}t i mellemhylde \texttt{A8\_RPi\_Mid\_Shelf} til \textbf{RPi \#2} (\o{}verst).
-    \item 4 s\ae{}t i bundplade \texttt{D2\_Floor} til \textbf{RPi TX} og 4 s\ae{}t til \textbf{RPi RX}.
+    \item \textbf{Panel A --- RPi \#1 (nederst p\aa{} \texttt{A2\_Floor}):} 4$\times$ \textbf{3,0\,mm} M2,5 afstandsstykker ($Y = 7,50 + 3,0 = 10,50$\,mm).
+    \item \textbf{Panel A --- RPi \#2 (\o{}verst p\aa{} \texttt{A8\_RPi\_Mid\_Shelf}):} 4$\times$ \textbf{4,0\,mm} M2,5 afstandsstykker ($Y = 44,50 + 4,0 = 48,50$\,mm).
+    \item \textbf{Panel D --- RPi TX \& RPi RX (p\aa{} \texttt{D2\_Floor}):} 8$\times$ \textbf{2,5\,mm} M2,5 afstandsstykker ($Y = 7,50 + 2,5 = 10,00$\,mm).
   \end{itemize}
-  \item \textbf{Gummif\o{}dder:} 4\,mm selvkl\ae{}bende gummif\o{}dder under FortiGate 30G, FortiSwitch 108F og begge MC210CS; 2,5\,mm gummif\o{}dder under UniFi UCG-Fiber (giver centreret frontpasform).
-  \item \textbf{Kabelbindere:} 2 smalle strips gennem de udsk\aa{}rne slidser ved optisk splitter i Panel D.
-  \item \textbf{Rackmontering:} M6 rackbolte med \textbf{brede karosseriskiver ($\varnothing$18--20\,mm)} ved rack\o{}rerne s\aa{} sp\ae{}ndekraften fordeles over birkekrydsfineren. Valgfrit s\ae{}t L-skinner i rackskabet som ekstra bagst\o{}tte til det 185\,mm dybe Panel A.
+  \item \textbf{Gummif\o{}dder:}
+  \begin{itemize}[leftmargin=1.2em]
+    \item \textbf{Panel A:} 3,0\,mm gummif\o{}dder under FortiGate 30G og FortiSwitch 108F.
+    \item \textbf{Panel C:} UCG-Fiber hviler \textbf{direkte p\aa{} bundpladen \texttt{C2\_Floor}} ved $Y = 7,50$\,mm (frontudsk\ae{}ring $Y = 7,50\text{--}38,50$\,mm giver 1,0\,mm topfrigang uden h\o{}je gummif\o{}dder).
+    \item \textbf{Panel D:} 2,5\,mm gummif\o{}dder under begge MC210CS mediekonvertere.
+  \end{itemize}
+  \item \textbf{Kabelbindere:} 2 smalle strips gennem de to slidser ved optisk splitter i Panel D.
+  \item \textbf{Rackmontering:} M6 rackbolte med \textbf{brede karosseriskiver ($\varnothing$18--20\,mm)} ved rack\o{}rerne. Valgfrit s\ae{}t L-skinner i skabet som bagst\o{}tte til Panel A (185\,mm dyb).
 \end{itemize}
 
 % ===========================================================================
-\section{Trin 0: Lasersk\ae{}ring og kerf-kalibrering}
+\section{Trin 0: Lasersk\ae{}ring, kerf og M3 T-slids kontrol}
 % ===========================================================================
 
 \begin{enumerate}[leftmargin=1.6em]
-  \item \textbf{Kontrollér lag i lasersoftwaren (LightBurn / RDWorks):}
-  \begin{itemize}[leftmargin=1.2em]
-    \item Lag \textbf{\texttt{CUT} (r\o{}d)}: Gennemsk\ae{}ring med fuld sk\ae{}reeffekt.
-    \item Lag \textbf{\texttt{ENGRAVE} (gr\o{}n)}: Overfladegravering med lav effekt til delnavne og zone-m\ae{}rkning (\texttt{A1..A8}, \texttt{C1..C5}, \texttt{D1..D6}).
-  \end{itemize}
-  \item \textbf{Sk\ae{}r \texttt{kerf\_test\_comb\_5mm.dxf} f\o{}rst:} Testkammen indeholder syv slidser fra \textbf{4,60\,mm til 5,20\,mm} (trin p\aa{} 0,10\,mm) samt én 5\,mm modparts-tap.
-  \item \textbf{Vurder pasform:} Skub pladetykkelsen / testtappen ind i slidserne.
-  \begin{itemize}[leftmargin=1.2em]
-    \item \textbf{Forkompenseret til \texttt{KERF = 0,10\,mm}:} De medf\o{}lgende DXF-filer er allerede genereret med \textbf{0,10\,mm kerf-kompensation} (slidser er tegnet \textbf{4,90\,mm} brede, not-hakkene er indsn\ae{}vret 0,10\,mm, og tappe er udvidet +0,10\,mm), s\aa{} en standard CO$_2$-laser med ca. 0,10\,mm snitbredde giver et pr\ae{}cist prespas uden sl\o{}r.
-    \item Hvis din testkam viser, at krydsfinerens reelle tykkelse eller laserstr\aa{}lens snitbredde afviger (f.eks. 4,8\,mm plade eller 0,20\,mm kerf), rettes \texttt{T\_WOOD} og/eller \texttt{KERF} \o{}verst i\\ \texttt{generate\_lasercut\_wood\_5mm.py}, og DXF-filerne genereres p\aa{} ny.
-  \end{itemize}
-  \item \textbf{Sk\ae{}r delene og r\o{}d-st\o{}v-aft\o{}r kanter:} Rens let eventuel sod fra tappe med t\o{}r klud eller fin slibesvamp f\o{}r pr\o{}vesamling.
+  \item \textbf{Kontrollér lag i lasersoftwaren (LightBurn / RDWorks):} Lag \textbf{\texttt{CUT} (r\o{}d)} sk\ae{}res helt igennem; lag \textbf{\texttt{ENGRAVE} (gr\o{}n)} graveres p\aa{} overfladen til delnavne og zoner.
+  \item \textbf{Sk\ae{}r \texttt{kerf\_test\_comb\_5mm.dxf} f\o{}rst:} DXF-filerne til Panel A, C og D er \textbf{forkompenseret til \texttt{KERF = 0,10\,mm}} (alle lukkede slidser er tegnet \textbf{4,90\,mm} brede, og alle tappe er udvidet +0,10\,mm). Test med testkammen at din krydsfiner og laser giver et fast, rent trykgreb uden at fl\ae{}kke det 2,50\,mm brede materiale under bundslidserne.
+  \item \textbf{Om M3-m\o{}trikkens bredde i 5\,mm plade:} En standard DIN 934 M3 sekskantm\o{}trik er 5,5\,mm over fladerne (6,35\,mm over hj\o{}rner), s\aa{} den vil stikke ca. 0,25--0,7\,mm ud p\aa{} hver side af den 5,0\,mm sidev\ae{}g inde i kassen. I alle tre paneler sidder T-slidsen i frit luftrum uden kollision med udstyr, s\aa{} det g\o{}r intet --- s\o{}rg blot for at vende møtrikken med de flade sider parallelt med sidev\ae{}ggen, s\aa{} den l\aa{}ser p\ae{}nt i 5,6$\times$2,5\,mm lommen.
 \end{enumerate}
 
 \begin{figure}[h!]
   \centering
   \includegraphics[width=\textwidth]{lasercut_wood_5mm_guide.png}
-  \caption{2D-laserskema (venstre) og samlet 3D-oversigt (h\o{}jre) for Panel A, Panel C og Panel D.}
+  \caption{2D-laserskema med indtrukne lukkede indstikshuller og M3 T-slidser (venstre) samt samlet 3D-oversigt med 0 kollisioner (h\o{}jre).}
 \end{figure}
 
 % ===========================================================================
-\section{L\o{}sning for 2$\times$ Raspberry Pi 5 over hinanden (Panel A)}
+\section{Vertikal RPi-hylde (\texttt{A8}) og limfri hj\o{}rnel\aa{}s}
 % ===========================================================================
 
-I Panel A sidder RPi \#1 og RPi \#2 lodret over hinanden helt ude ved fronten, s\aa{} porte og status-LED er synlige forfra. For at \textbf{RPi \#2 ikke hviler oven p\aa{} RPi \#1}, har konstruktionen en s\ae{}rskilt 5,0\,mm mellemhylde (\texttt{A8\_RPi\_Mid\_Shelf}, bredde 72,9\,mm $\times$ dybde 103\,mm ekskl. tappe), som f\o{}res ind i frontpladen \texttt{A1} ($X=408\text{--}433$\,mm), h\o{}jre sidev\ae{}g \texttt{A4} og skillev\ae{}g \texttt{A7} i h\o{}jden $Y = 38,0\text{--}43,0$\,mm.
+I Panel A sidder RPi \#1 ($Y=10,5\text{--}34,5$\,mm) og RPi \#2 ($Y=48,5\text{--}72,5$\,mm) lodret over hinanden adskilt af den indskudte mellemhylde \texttt{A8\_RPi\_Mid\_Shelf} ($Y=39,5\text{--}44,5$\,mm). Mellemhylden har én tap forrest i frontpladen ($X=408\text{--}433$\,mm) og to tappe p\aa{} hver side ind i lukkede slidser i h\o{}jre sidev\ae{}g \texttt{A4} og skillev\ae{}g \texttt{A7}, s\aa{} den l\aa{}ses fast uden brug af lim, straks sidev\ae{}ggene sp\ae{}ndes ind med M3-boltene.
 
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[scale=1.0, >=Stealth]
     % Panel A frontplade i venstre side (Z=0..5 -> x=0..0.45)
-    \fill[woodfill, draw=woodedge, thick] (0, 0) rectangle (0.45, 0.90); % bundweb under RPi1
-    \fill[woodfill, draw=woodedge, thick] (0, 3.30) rectangle (0.45, 3.80); % web over RPi1
-    \fill[woodfill, draw=woodedge, thick] (0, 4.30) rectangle (0.45, 4.70); % web under RPi2
-    \fill[woodfill, draw=woodedge, thick] (0, 7.10) rectangle (0.45, 8.81); % topbjaelke
-    % Frontplade udskaeringsmarkering
-    \draw[dashed, gray] (0, 0.90) rectangle (0.45, 3.30);
-    \draw[dashed, gray] (0, 4.70) rectangle (0.45, 7.10);
+    \fill[woodfill, draw=woodedge, thick] (0, 0) rectangle (0.45, 0.25);   % 2.5 mm massiv kant under bundslids
+    \fill[woodfill, draw=woodedge, thick] (0, 0.75) rectangle (0.45, 1.05); % bundweb over bundslids
+    \fill[woodfill, draw=woodedge, thick] (0, 3.45) rectangle (0.45, 3.95); % web over RPi1
+    \fill[woodfill, draw=woodedge, thick] (0, 4.45) rectangle (0.45, 4.85); % web under RPi2
+    \fill[woodfill, draw=woodedge, thick] (0, 7.25) rectangle (0.45, 8.81); % topbjaelke
+    \draw[dashed, gray] (0, 1.05) rectangle (0.45, 3.45);
+    \draw[dashed, gray] (0, 4.85) rectangle (0.45, 7.25);
 
-    % Bundplade A2 (Y=0..5 -> 0..0.50 cm)
-    \fill[woodfill, draw=woodedge, thick] (0.45, 0) rectangle (8.8, 0.50);
-    \node[font=\small\bfseries] at (4.6, 0.25) {\texttt{A2\_Floor} ($Y = 0\text{--}5$\,mm)};
+    % Bundplade A2 (Y=2.5..7.5 -> 0.25..0.75 cm, trukket 2.5 mm op fra bund!)
+    \fill[woodfill, draw=woodedge, thick] (0.0, 0.25) rectangle (8.8, 0.75);
+    \node[font=\small\bfseries] at (4.65, 0.50) {\texttt{A2\_Floor} ($Y = 2,5\text{--}7,5$\,mm)};
+    \draw[<-, woodedge, thick] (0.22, 0.22) -- (1.1, -0.18) node[right, font=\scriptsize] {2,5\,mm massiv bundkant under lukket slids};
 
-    % RPi #1 afstandsstykker (Y=5..9 -> 0.50..0.90)
-    \fill[gray!65] (1.0, 0.50) rectangle (1.25, 0.90);
-    \fill[gray!65] (5.3, 0.50) rectangle (5.55, 0.90);
-    % RPi #1 PCB + Active Cooler (Y=9..30 -> 0.90..3.00)
-    \fill[pcbblue!25, draw=pcbblue, thick] (0.65, 0.90) rectangle (5.9, 1.35);
-    \fill[gray!40, draw=black!70] (1.45, 1.35) rectangle (4.5, 2.75);
-    \node[font=\small\bfseries, text=pcbblue!90!black] at (3.2, 2.05) {RPi \#1 + Active Cooler ($Y = 9\text{--}33$\,mm)};
+    % RPi #1 afstandsstykker (Y=7.5..10.5 -> 0.75..1.05)
+    \fill[gray!65] (1.0, 0.75) rectangle (1.25, 1.05);
+    \fill[gray!65] (5.3, 0.75) rectangle (5.55, 1.05);
+    % RPi #1 PCB + Active Cooler (Y=10.5..31.5 -> 1.05..3.15)
+    \fill[pcbblue!25, draw=pcbblue, thick] (0.65, 1.05) rectangle (5.9, 1.50);
+    \fill[gray!40, draw=black!70] (1.45, 1.50) rectangle (4.5, 2.90);
+    \node[font=\small\bfseries, text=pcbblue!90!black] at (3.2, 2.20) {RPi \#1 + Active Cooler ($Y = 10,5\text{--}34,5$\,mm)};
 
-    % A8_RPi_Mid_Shelf (Y=38..43 -> 3.80..4.30, laast ind i A1 ved Z=0..5!)
-    \fill[woodfill, draw=woodedge, very thick] (0.0, 3.80) rectangle (7.2, 4.30);
-    % Ventilation slot i midten af A8
-    \fill[white, draw=warnred, thick] (2.1, 3.80) rectangle (4.0, 4.30);
-    \node[font=\footnotesize\bfseries] at (5.65, 4.05) {\texttt{A8\_RPi\_Mid\_Shelf}};
-    \draw[->, warnred, thick] (3.05, 3.10) -- (3.05, 4.15);
-    \node[font=\scriptsize, text=warnred!90!black, fill=white, inner sep=1pt] at (3.05, 3.12) {K\o{}lespalte (30$\times$14\,mm)};
+    % A8_RPi_Mid_Shelf (Y=39.5..44.5 -> 3.95..4.45)
+    \fill[woodfill, draw=woodedge, very thick] (0.0, 3.95) rectangle (7.2, 4.45);
+    \fill[white, draw=warnred, thick] (2.1, 3.95) rectangle (4.0, 4.45);
+    \node[font=\footnotesize\bfseries] at (5.65, 4.20) {\texttt{A8\_RPi\_Mid\_Shelf}};
+    \draw[->, warnred, thick] (3.05, 3.30) -- (3.05, 4.30);
+    \node[font=\scriptsize, text=warnred!90!black, fill=white, inner sep=1pt] at (3.05, 3.32) {K\o{}lespalte (30$\times$14\,mm)};
 
-    % RPi #2 afstandsstykker (Y=43..47 -> 4.30..4.70)
-    \fill[gray!65] (1.0, 4.30) rectangle (1.25, 4.70);
-    \fill[gray!65] (5.3, 4.30) rectangle (5.55, 4.70);
-    % RPi #2 PCB + Active Cooler (Y=47..68 -> 4.70..6.80)
-    \fill[pcbblue!25, draw=pcbblue, thick] (0.65, 4.70) rectangle (5.9, 5.15);
-    \fill[gray!40, draw=black!70] (1.45, 5.15) rectangle (4.5, 6.55);
-    \node[font=\small\bfseries, text=pcbblue!90!black] at (3.2, 5.85) {RPi \#2 + Active Cooler ($Y = 47\text{--}71$\,mm)};
+    % RPi #2 afstandsstykker (Y=44.5..48.5 -> 4.45..4.85)
+    \fill[gray!65] (1.0, 4.45) rectangle (1.25, 4.85);
+    \fill[gray!65] (5.3, 4.45) rectangle (5.55, 4.85);
+    % RPi #2 PCB + Active Cooler (Y=48.5..69.5 -> 4.85..6.95)
+    \fill[pcbblue!25, draw=pcbblue, thick] (0.65, 4.85) rectangle (5.9, 5.30);
+    \fill[gray!40, draw=black!70] (1.45, 5.30) rectangle (4.5, 6.70);
+    \node[font=\small\bfseries, text=pcbblue!90!black] at (3.2, 6.00) {RPi \#2 + Active Cooler ($Y = 48,5\text{--}72,5$\,mm)};
 
     % Bagrum til kabler (Z=108..180)
-    \draw[dashed, black!50] (7.2, 0.50) -- (7.2, 7.60);
+    \draw[dashed, black!50] (7.2, 0.75) -- (7.2, 7.60);
     \node[align=center, font=\footnotesize, text=black!75] at (8.75, 5.8) {Fri plads bagtil\\($Z = 108\text{--}180$\,mm)\\til str\o{}m \& LAN};
 
     % Maal-pile
     \draw[<->, black!70] (-0.5, 0) -- (-0.5, 8.81) node[midway, left, font=\footnotesize] {2U (88,1\,mm)};
-    \draw[<->, black!70] (6.15, 0.50) -- (6.15, 0.90) node[midway, right, font=\scriptsize] {4\,mm M2,5};
-    \draw[<->, black!70] (6.15, 4.30) -- (6.15, 4.70) node[midway, right, font=\scriptsize] {4\,mm M2,5};
-    \draw[<->, black!70] (0.0, -0.45) -- (8.8, -0.45) node[midway, below, font=\footnotesize] {Dybde $Z = 0\text{--}185$\,mm};
+    \draw[<->, black!70] (6.15, 0.75) -- (6.15, 1.05) node[midway, right, font=\scriptsize] {3\,mm M2,5};
+    \draw[<->, black!70] (6.15, 4.45) -- (6.15, 4.85) node[midway, right, font=\scriptsize] {4\,mm M2,5};
+    \draw[<->, black!70] (0.0, -0.58) -- (8.8, -0.58) node[midway, below, font=\footnotesize] {Dybde $Z = 0\text{--}185$\,mm};
   \end{tikzpicture}
-  \caption{Lodret snit gennem RPi-zonen i Panel A: RPi \#1 og RPi \#2 har hver sin b\ae{}replade (\texttt{A2\_Floor} og \texttt{A8\_RPi\_Mid\_Shelf}), s\aa{} hvert kort kan afmonteres uafh\ae{}ngigt af det andet.}
+  \caption{Lodret snit gennem RPi-zonen i Panel A (Rev. 2.0): \texttt{A2\_Floor} er h\ae{}vet 2,50\,mm ind i front/bag/sider med massiv kant nedenunder, og \texttt{A8\_RPi\_Mid\_Shelf} sidder ved $Y = 39,5\text{--}44,5$\,mm.}
 \end{figure}
 
 % ===========================================================================
-\section{Trin-for-trin samlevejledning}
+\section{Trin-for-trin limfri samlevejledning}
 % ===========================================================================
 
-\begin{tipbox}[Gylden regel f\o{}r limning]
-  Saml altid hele modulet \textbf{t\o{}rt uden lim f\o{}rst}, s\aa{} du er 100\,\% sikker p\aa{}, at alle tappe orienteres rigtigt,
-  og at eventuelle \texttt{ENGRAVE}-tekster vender udad/opad som \o{}nsket.
+\begin{tipbox}[S\aa{}dan virker M3 T-slids hj\o{}rnel\aa{}sen (uden lim)]
+  1) S\ae{}t delene sammen i alle lukkede slidser. \quad
+  2) L\ae{}g én M3 sekskantm\o{}trik fladt ind i sidev\ae{}ggens T-lomme ($6,0\text{--}8,5$\,mm fra endekanten). \quad
+  3) Stik en M3$\times$16\,mm skrue gennem $\varnothing$3,2\,mm hullet udefra (fra forsiden af frontpladen eller bagsiden af bagv\ae{}ggen) og sp\ae{}nd let fast med skruetr\ae{}kker. \quad
+  4) N\aa{}r alle 4 hj\o{}rner er sp\ae{}ndt, er hele kassen mekanisk l\aa{}st i alle 3 akser.
 \end{tipbox}
 
 \subsection{Panel A (2U --- FortiGate 30G, FortiSwitch 108F \& 2$\times$ RPi 5)}
 \begin{enumerate}[leftmargin=1.6em]
-  \item \textbf{Klarg\o{}r underdel og afstandsstykker f\o{}r kassen lukkes:} Det er lettest at skrue de fire 4\,mm M2,5 afstandsstykker fast i \texttt{A2\_Floor} (\texttt{RPi5 M2.5}) og de fire afstandsstykker i mellemhylden \texttt{A8\_RPi\_Mid\_Shelf} f\o{}r selve kassen limes sammen. Vend hylden \texttt{A8} rigtigt, s\aa{} den ene front-tap ($X=408\text{--}433$) peger mod frontpladen \texttt{A1}.
-  \item \textbf{Montér RPi \#1 p\aa{} \texttt{A2\_Floor} (valgfrit f\o{}r eller efter limning):} Hvis du har smalle fingre/skruetr\ae{}kker, kan begge RPi monteres efter limning gennem den \aa{}bne top. Alternativt skrues \textbf{RPi \#1} p\aa{} \texttt{A2\_Floor} inden hylden \texttt{A8} s\ae{}ttes i, mens str\o{}m- og netv\ae{}rksstik tilg\aa{}s frit bagfra ($Z = 108\text{--}180$\,mm).
-  \item \textbf{Påf\o{}r lim og s\ae{}t skillev\ae{}gge i bundpladen:} L\ae{}g tyndt lag PVAc-lim i de fire slids-huller p\aa{} \texttt{A2\_Floor}, og tryk \texttt{A6\_Divider\_Left} og \texttt{A7\_Divider\_Right} lodret ned (pilen \texttt{FRONT <-} skal pege frem mod frontpladen!).
-  \item \textbf{L\aa{}s mellemhylden \texttt{A8\_RPi\_Mid\_Shelf} i \texttt{A7} og h\o{}jre side \texttt{A4}:} Påf\o{}r lim p\aa{} \texttt{A8}'s sidetappe, og stik f\o{}rst \texttt{A8} ind i h\o{}jrev\ae{}ggen \texttt{A4\_Side\_Right} og skillev\ae{}ggen \texttt{A7\_Divider\_Right} ($Y = 38\text{--}43$\,mm). S\ae{}t nu \texttt{A4\_Side\_Right} samt \texttt{A3\_Side\_Left} ned i bundpladens sidehakker.
-  \item \textbf{Montér bagv\ae{}ggen \texttt{A5\_Rear\_Wall}:} L\ae{}g lim p\aa{} alle bagudvendte tappe p\aa{} bundplade, sider og skillev\ae{}gge, og pres \texttt{A5\_Rear\_Wall} p\aa{} plads, s\aa{} den flugter med bagkanten ($Z = 185$\,mm).
-  \item \textbf{Montér frontpladen \texttt{A1\_Faceplate\_2U}:} Påf\o{}r lim i de forreste slids-huller og bundhakker p\aa{} \texttt{A1}, og pres frontpladen p\aa{} plads over fronttappene fra \texttt{A2}, \texttt{A3}, \texttt{A4}, \texttt{A6}, \texttt{A7} og mellemhylden \texttt{A8}.
-  \item \textbf{Sp\ae{}nd i vinkel:} Tjek med en 90$^\circ$-vinkel mellem frontplade, bundplade og sidev\ae{}gge. T\o{}r synlig lim v\ae{}k straks, og lad modulet h\ae{}rde mindst 30--60 minutter i sp\ae{}nd (gerne længere for fuld styrke).
-  \item \textbf{Udstyrsmontering i Panel A:}
+  \item \textbf{Montér afstandsstykker i \texttt{A2\_Floor} og \texttt{A8\_RPi\_Mid\_Shelf}:} Skru fire \textbf{3,0\,mm} M2,5 afstandsstykker i bundpladen \texttt{A2\_Floor} (\texttt{RPi5 M2.5}) og fire \textbf{4,0\,mm} M2,5 afstandsstykker i mellemhylden \texttt{A8\_RPi\_Mid\_Shelf}.
+  \item \textbf{S\ae{}t skillev\ae{}gge p\aa{} bundpladen:} Pres \texttt{A6\_Divider\_Left} og \texttt{A7\_Divider\_Right} ned i de lukkede slidser i \texttt{A2\_Floor} (pilen \texttt{FRONT <-} skal pege mod fronten).
+  \item \textbf{Inds\ae{}t mellemhylde \texttt{A8\_RPi\_Mid\_Shelf} mellem \texttt{A7} og \texttt{A4}:} S\ae{}t hylden \texttt{A8}'s sidetappe ind i \texttt{A7\_Divider\_Right}'s lukkede slidser ($Y = 39,5\text{--}44,5$\,mm), og luk RPi-sektionen ved at s\ae{}tte \texttt{A4\_Side\_Right}'s lukkede bundslidser ind over \texttt{A2\_Floor} og \texttt{A8}'s h\o{}jre sidetappe. G\o{}r det samme for venstre sidev\ae{}g \texttt{A3\_Side\_Left}. \textit{(RPi \#1 kan skrues fast enten f\o{}r \texttt{A8} l\aa{}ses, eller gennem toppen senere.)}
+  \item \textbf{P\aa{}s\ae{}t bagv\ae{}g og frontplade i de lukkede slidser:}
   \begin{itemize}[leftmargin=1.2em]
-    \item Fastg\o{}r \textbf{RPi \#1} p\aa{} \texttt{A2\_Floor} (4\,mm M2,5) og \textbf{RPi \#2} p\aa{} \texttt{A8\_RPi\_Mid\_Shelf} (4\,mm M2,5). Kontrollér at mikro-HDMI, USB-C og RJ45 flugter i de to frontudsk\ae{}ringer ($Y=9\text{--}33$ og $Y=47\text{--}71$).
-    \item Skub \textbf{FortiGate 30G} og \textbf{FortiSwitch 108F} (med 4\,mm gummif\o{}dder monteret) ind i de respektive b\aa{}se helt frem til frontpladen.
+    \item S\ae{}t \texttt{A5\_Rear\_Wall} p\aa{} bagudvendte tappe fra bundplade, sidev\ae{}gge og begge skillev\ae{}gge (alle huller i \texttt{A5} er nu lukkede indstikshuller indtrukket 2,5\,mm / 3,0\,mm fra kanten).
+    \item S\ae{}t \texttt{A1\_Faceplate\_2U} p\aa{} alle fronttappe fra bund, sider, skillev\ae{}gge og mellemhylden \texttt{A8}.
   \end{itemize}
+  \item \textbf{Sp\ae{}nd de 4 M3$\times$16\,mm hj\o{}rnel\aa{}se:} L\ae{}g M3-m\o{}trikker i alle 4 T-slidser ($Y = 42,0$\,mm foran og bagp\aa{}), og sp\ae{}nd alle fire M3$\times$16\,mm skruer udefra gennem $\varnothing$3,2\,mm hullerne, s\aa{} frontplade og bagv\ae{}g tr\ae{}kkes fast ind mod alle tappe.
+  \item \textbf{Montér udstyr:} Fastg\o{}r \textbf{RPi \#1} p\aa{} \texttt{A2\_Floor} og \textbf{RPi \#2} p\aa{} \texttt{A8\_RPi\_Mid\_Shelf}, og skub \textbf{FG-30G} og \textbf{FS-108F} (med 3,0\,mm gummif\o{}dder) frem mod frontudsk\ae{}ringerne ($Y = 10,5\text{--}52,0$ / $10,5\text{--}41,5$\,mm).
 \end{enumerate}
 
 \subsection{Panel C (1U --- UniFi Cloud Gateway Fiber)}
 \begin{enumerate}[leftmargin=1.6em]
-  \item \textbf{Lim sidev\ae{}ggene p\aa{} bundpladen:} L\ae{}g PVAc-lim i bundhakkerne p\aa{} \texttt{C3\_Side\_Left} og \texttt{C4\_Side\_Right}, og tryk dem fast omkring \texttt{C2\_Floor}'s sidetappe.
-  \item \textbf{Pås\ae{}t bagv\ae{}g og frontplade:} Lim bagtappene ind i \texttt{C5\_Rear\_Wall} (s\o{}rg for at kabeludsk\ae{}ringen vender frit mod midten). Pres derefter \texttt{C1\_Faceplate\_1U} ind over de fire bundtappe og de to sidev\ae{}gs-tappe.
-  \item \textbf{Vinkelkontrol og h\ae{}rdetid:} Sp\ae{}nd front og bag sammen let med tvinger/tape, kontrollér 90$^\circ$-vinkel, og lad t\o{}rre.
-  \item \textbf{Udstyrsmontering:} Montér 2,5\,mm gummif\o{}dder under UCG-Fiber, og skub enheden centreret ind mellem de graverede styrelinjer p\aa{} \texttt{C2\_Floor} frem mod frontpladens udsk\ae{}ring ($Y = 7,5\text{--}38,5$\,mm).
+  \item \textbf{Klik sidev\ae{}gge fast p\aa{} bundpladen:} Pres \texttt{C3\_Side\_Left} og \texttt{C4\_Side\_Right} med deres lukkede bundslidser ($Y = 2,5\text{--}7,5$\,mm) fast omkring \texttt{C2\_Floor}'s sidetappe.
+  \item \textbf{P\aa{}s\ae{}t bagv\ae{}g og frontplade:} Skub \texttt{C5\_Rear\_Wall} ind over bagtappene (lukkede huller hele vejen rundt) og \texttt{C1\_Faceplate\_1U} ind over fronttappene.
+  \item \textbf{Sp\ae{}nd de 4 M3$\times$16\,mm hj\o{}rnel\aa{}se:} Inds\ae{}t M3-m\o{}trikker i T-slidserne ($Y = 22,5$\,mm) i for- og bagenderne af \texttt{C3}/\texttt{C4}, og sp\ae{}nd de fire M3$\times$16\,mm bolte fast udefra.
+  \item \textbf{Montér udstyr:} Skub \textbf{UCG-Fiber} direkte p\aa{} bundpladen \texttt{C2\_Floor} ($Y = 7,50$\,mm) mellem de graverede styrelinjer ind til frontudsk\ae{}ringen ($Y = 7,5\text{--}38,5$\,mm).
 \end{enumerate}
 
 \subsection{Panel D (1U --- Optisk Data Diode)}
 \begin{enumerate}[leftmargin=1.6em]
-  \item \textbf{Skru afstandsstykker i bundpladen \texttt{D2\_Floor}:} Montér de otte 4\,mm M2,5 afstandsstykker ved \texttt{RPi TX} og \texttt{RPi RX} f\o{}r limning.
-  \item \textbf{S\ae{}t center-skillev\ae{}ggen \texttt{D6\_Center\_Divider} i:} L\ae{}g lim i de to midterslidser p\aa{} \texttt{D2\_Floor}, og tryk \texttt{D6} lodret ned (adskiller TX-siden og RX-siden optisk og mekanisk).
-  \item \textbf{Sidev\ae{}gge, bagv\ae{}g og front:} Montér \texttt{D3\_Side\_Left} og \texttt{D4\_Side\_Right} p\aa{} bundpladen, lim derefter \texttt{D5\_Rear\_Wall} bagtil og \texttt{D1\_Faceplate\_1U} forrest over alle tappe.
-  \item \textbf{Sp\ae{}nd og h\ae{}rd:} Kontrollér vinkelretheden i b\aa{}de TX- og RX-sektion, t\o{}r lim af og lad h\ae{}rde.
-  \item \textbf{Udstyrsmontering i Panel D:}
+  \item \textbf{Skru 2,5\,mm afstandsstykker i \texttt{D2\_Floor}:} Montér de otte 2,5\,mm M2,5 afstandsstykker ved \texttt{RPi TX} og \texttt{RPi RX}.
+  \item \textbf{S\ae{}t center-skillev\ae{}g og sidev\ae{}gge p\aa{}:} Tryk \texttt{D6\_Center\_Divider} ned i de to midterslidser i \texttt{D2\_Floor}, og klik \texttt{D3\_Side\_Left} og \texttt{D4\_Side\_Right} ind over bundpladens sidetappe i deres lukkede bundslidser.
+  \item \textbf{P\aa{}s\ae{}t bagv\ae{}g, frontplade og sp\ae{}nd 4$\times$ M3 hj\o{}rnel\aa{}se:} S\ae{}t \texttt{D5\_Rear\_Wall} og \texttt{D1\_Faceplate\_1U} over tappene, læg M3-m\o{}trikker i de fire T-slidser ($Y = 22,5$\,mm), og sp\ae{}nd de fire M3$\times$16\,mm bolte.
+  \item \textbf{Montér udstyr:}
   \begin{itemize}[leftmargin=1.2em]
-    \item Fastg\o{}r \textbf{RPi TX} (venstre) og \textbf{RPi RX} (h\o{}jre) med M2,5-skruer.
-    \item Montér 4\,mm gummif\o{}dder under \textbf{MC210CS A} (TX) og \textbf{MC210CS B} (RX), og placer dem mod de to midterste frontudsk\ae{}ringer ($Y = 9\text{--}37$\,mm).
-    \item Fastg\o{}r den passive optiske splitter i zonen m\ae{}rket \texttt{SPLITTER} bag MC210CS A ved hj\ae{}lp af kabelbindere gennem de to par 32$\times$5\,mm slidser i \texttt{D2\_Floor}. Tr\ae{}k kun \'{e}t-vejs fiberforbindelse efter datadiodens retningsdiagram.
+    \item Fastg\o{}r \textbf{RPi TX} og \textbf{RPi RX} p\aa{} deres 2,5\,mm afstandsstykker ($Y = 10,0\text{--}34,0$\,mm).
+    \item Montér 2,5\,mm gummif\o{}dder under \textbf{MC210CS A} og \textbf{MC210CS B} ($Y = 10,0\text{--}38,0$\,mm).
+    \item Fastg\o{}r den optiske splitter i zonen \texttt{SPLITTER} bag MC210CS A med to kabelbindere gennem 32$\times$5\,mm slidserne i \texttt{D2\_Floor}.
   \end{itemize}
 \end{enumerate}
 
@@ -242,18 +241,17 @@ I Panel A sidder RPi \#1 og RPi \#2 lodret over hinanden helt ude ved fronten, s
 % ===========================================================================
 
 \begin{enumerate}[leftmargin=1.6em]
-  \item Placer \textbf{Panel A}, \textbf{Panel C} og \textbf{Panel D} p\aa{} deres tildelte U-positioner i rackskabet (med \textbf{Panel B} i metal monteret s\ae{}rskilt).
-  \item Brug \textbf{M6-rackbolte med store karosseriskiver ($\varnothing$18--20\,mm)} under alle M6-hoveder p\aa{} træ\o{}rerne. Sp\ae{}nd fast med f\o{}lelse --- oversp\ae{}nd ikke, da krydsfiner kan komprimeres lokalt.
-  \item Ved \textbf{Panel A (2U, 185\,mm dyb)} anbefales bagst\o{}tte med standard L-skinner i rackskabets bagerste stolper, hvis kablet tr\ae{}kker bagud eller ved transport.
+  \item Montér \textbf{Panel A}, \textbf{Panel C} og \textbf{Panel D} p\aa{} rackskinnerne med \textbf{brede M6-karosseriskiver ($\varnothing$18--20\,mm)} under alle rackbolte.
+  \item Underst\o{}t eventuelt \textbf{Panel A (2U, 185\,mm dyb)} bagtil p\aa{} standard L-skinner i rackskabets bagerste stolper.
 \end{enumerate}
 
 \begin{tipbox}[Slutkontrol f\o{}r sp\ae{}nding s\ae{}ttes til]
   \begin{itemize}[leftmargin=1.2em]
-    \item[$\square$] Limen i alle tap-og-slids-samlinger er fuldt h\ae{}rdet, og kasserne er vinkelrette.
-    \item[$\square$] Alle 4 Raspberry Pi-kort st\aa{}r p\aa{} 4\,mm M2,5 afstandsstykker (\textbf{inkl. RPi \#2 p\aa{} mellemhylden \texttt{A8}}).
-    \item[$\square$] K\o{}lespalten under RPi \#2 i \texttt{A8\_RPi\_Mid\_Shelf} er fri, s\aa{} RPi \#1 Active Cooler kan afgive varme.
-    \item[$\square$] Brede M6-skiver sidder p\aa{} alle rack-fastg\o{}relser.
-    \item[$\square$] Panel B (230\,V / 24\,V) er udf\o{}rt i metal --- ikke i tr\ae{}.
+    \item[$\square$] Alle 12 M3$\times$16\,mm hj\o{}rneskruer og M3-m\o{}trikker (4 pr. panel) er monteret i T-slidserne og sp\ae{}ndt uden sl\o{}r (ingen lim n\o{}dvendig).
+    \item[$\square$] Alle bund- og sidev\ae{}gstappe sidder helt i bund i deres indtrukne, lukkede indstikshuller ($2,50$\,mm bundkant / $3,00$\,mm sidekant).
+    \item[$\square$] Korrekte M2,5 afstandsstykker er brugt (3,0\,mm til RPi \#1; 4,0\,mm til RPi \#2 p\aa{} \texttt{A8}; 2,5\,mm til RPi TX/RX).
+    \item[$\square$] K\o{}lespalten i \texttt{A8\_RPi\_Mid\_Shelf} over RPi \#1 Active Cooler er fri.
+    \item[$\square$] Brede M6-skiver sidder ved alle rack\o{}rer, og Panel B (4U DIN 230\,V / 24\,V) er udf\o{}rt i metal.
   \end{itemize}
 \end{tipbox}
 
