@@ -102,7 +102,23 @@ Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Pa
 | [lasercut_wood_5mm_guide.pdf](lasercut-wood-5mm/lasercut_wood_5mm_guide.pdf) | A3-oversigtsark (2D laserskema & 3D samling) | PDF · [PNG](lasercut-wood-5mm/lasercut_wood_5mm_guide.png) |
 | Samlede 3D STEP-modeller | [Panel A](lasercut-wood-5mm/panel_a_wood_5mm_assembled.step) · [Panel C](lasercut-wood-5mm/panel_c_wood_5mm_assembled.step) · [Panel D](lasercut-wood-5mm/panel_d_wood_5mm_assembled.step) | STEP (verificeret 0 kollisioner) |
 
-**Monteringstips:** Skær først [kerf_test_comb_5mm.dxf](lasercut-wood-5mm/kerf_test_comb_5mm.dxf) i den konkrete 5 mm plade (DXF-filerne er prækompenseret til `KERF = 0,10 mm`). Klik delene sammen i de lukkede indstikshuller, og spænd hvert panel sammen **uden lim** med 4× **M3 × 16 mm** bolte og møtrikker i T-slidserne (se [samlemanual_5mm_trae.pdf](lasercut-wood-5mm/samlemanual_5mm_trae.pdf)). Brug brede M6-karosseriskiver (Ø18–20 mm) ved rackskinnerne samt evt. bagstøtte på L-skinner under det 185 mm dybe Panel A.
+**Monteringstips (5,0 mm):** Skær først [kerf_test_comb_5mm.dxf](lasercut-wood-5mm/kerf_test_comb_5mm.dxf) i den konkrete 5 mm plade (DXF-filerne er prækompenseret til `KERF = 0,10 mm`). Klik delene sammen i de lukkede indstikshuller, og spænd hvert panel sammen **uden lim** med 4× **M3 × 16 mm** bolte og møtrikker i T-slidserne (se [samlemanual_5mm_trae.pdf](lasercut-wood-5mm/samlemanual_5mm_trae.pdf)). Brug brede M6-karosseriskiver (Ø18–20 mm) ved rackskinnerne samt evt. bagstøtte på L-skinner under det 185 mm dybe Panel A.
+
+### 3,0 mm birkekrydsfiner (limfri)
+
+Kører I med **3,0 mm birkekrydsfiner**, findes det komplette sæt med identisk limfri konstruktion (`KERF = 0,10 mm` -> `2,90 mm` lukkede indstikshuller, `2,50 mm` massiv bundkant, `3,00 mm` sidekant, `4× M3×12 mm` T-slids-hjørnelåse pr. panel og originale udskæringshøjder) i [`lasercut-wood-3mm/`](lasercut-wood-3mm):
+
+| Fil (3,0 mm) | Indhold | Format |
+| :--- | :--- | :--- |
+| [panel_a_2u_wood_3mm.dxf](lasercut-wood-3mm/panel_a_2u_wood_3mm.dxf) | Panel A (2U, 8 dele inkl. `A8_RPi_Mid_Shelf`: FG-30G + FS-108F + 2× RPi 5) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_c_1u_wood_3mm.dxf](lasercut-wood-3mm/panel_c_1u_wood_3mm.dxf) | Panel C (1U, 5 dele: UCG-Fiber) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_d_1u_wood_3mm.dxf](lasercut-wood-3mm/panel_d_1u_wood_3mm.dxf) | Panel D (1U, 6 dele inkl. TX/RX-skillevæg: Data Diode) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [kerf_test_comb_3mm.dxf](lasercut-wood-3mm/kerf_test_comb_3mm.dxf) | Kerf-testkam (2,60–3,20 mm slidsbredde + 3 mm testtap) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [samlemanual_3mm_trae.pdf](lasercut-wood-3mm/samlemanual_3mm_trae.pdf) | Komplet trin-for-trin limfri samlemanual (LaTeX + TikZ) | PDF · [LaTeX (.tex)](lasercut-wood-3mm/samlemanual_3mm_trae.tex) |
+| [lasercut_wood_3mm_guide.pdf](lasercut-wood-3mm/lasercut_wood_3mm_guide.pdf) | A3-oversigtsark (2D laserskema & 3D samling) | PDF · [PNG](lasercut-wood-3mm/lasercut_wood_3mm_guide.png) |
+| Samlede 3D STEP-modeller | [Panel A](lasercut-wood-3mm/panel_a_wood_3mm_assembled.step) · [Panel C](lasercut-wood-3mm/panel_c_wood_3mm_assembled.step) · [Panel D](lasercut-wood-3mm/panel_d_wood_3mm_assembled.step) | STEP (verificeret 0 kollisioner) |
+
+> **Stivhedsnote (3,0 mm):** Brug ekstra brede **M6-karosseriskiver (`Ø20–25 mm`)** ved rackskinnerne og understøt **Panel A (185 mm dyb)** bagtil med L-skinner i rackskabet, da 3,0 mm plade flekser mere end 5,0 mm krydsfiner.
 
 ## Komplet 27U-samling og interaktiv viewer
 
@@ -129,6 +145,7 @@ Vieweren har kameravinkler, animeret glasdør, eksploderet visning, lagvalg og k
 | [generate_detailed_3d_sheets.py](generate_detailed_3d_sheets.py) | Tre detaljerede A3-ark med 3D-visninger |
 | [generate_3dprint_panels.py](generate_3dprint_panels.py) | Printdele til Panel C/D samt samlevejledning |
 | [generate_lasercut_wood_5mm.py](generate_lasercut_wood_5mm.py) | Laserskåret 5 mm træplade til Panel A, C og D (DXF, STEP og A3-guide) |
+| [generate_lasercut_wood_3mm.py](generate_lasercut_wood_3mm.py) | Laserskåret 3 mm træplade til Panel A, C og D (DXF, STEP og A3-guide) |
 | [export_threejs_viewer.py](export_threejs_viewer.py) | GLB og standalone HTML-viewer |
 
 Ret parametrene i kilderne og kør fra projektets rod (`./`). Kommandoen skriver de genererede filer på ny.
@@ -147,6 +164,7 @@ docker run --rm \
     python3 ./generate_detailed_3d_sheets.py &&
     python3 ./generate_3dprint_panels.py &&
     python3 ./generate_lasercut_wood_5mm.py &&
+    python3 ./generate_lasercut_wood_3mm.py &&
     python3 ./export_threejs_viewer.py
   '
 ```
