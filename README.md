@@ -106,13 +106,14 @@ Hvis 3D-print tager for lang tid, kan **Panel A (2U)**, **Panel C (1U)** og **Pa
 
 ### 3,0 mm birkekrydsfiner (limfri)
 
-Kører I med **3,0 mm birkekrydsfiner**, findes det komplette sæt med identisk limfri konstruktion (`KERF = 0,10 mm` -> `2,90 mm` lukkede indstikshuller, `2,50 mm` massiv bundkant, `3,00 mm` sidekant, `4× M3×12 mm` T-slids-hjørnelåse pr. panel og originale udskæringshøjder) i [`lasercut-wood-3mm/`](lasercut-wood-3mm):
+Kører I med **3,0 mm birkekrydsfiner**, findes det komplette sæt med identisk limfri konstruktion (`KERF = 0,10 mm` -> `2,90 mm` lukkede indstikshuller, `2,50 mm` massiv bundkant, `3,00 mm` sidekant, `4× M3×12 mm` T-slids-hjørnelåse pr. panel og originale udskæringshøjder) pakket direkte til **FLUX Beambox Pro (`600 × 375 mm`, alle ark `<= 575 × 303 mm`)** i [`lasercut-wood-3mm/`](lasercut-wood-3mm):
 
 | Fil (3,0 mm) | Indhold | Format |
 | :--- | :--- | :--- |
-| [panel_a_2u_wood_3mm.dxf](lasercut-wood-3mm/panel_a_2u_wood_3mm.dxf) | Panel A (2U, 8 dele inkl. `A8_RPi_Mid_Shelf`: FG-30G + FS-108F + 2× RPi 5) | 1:1 DXF (`CUT` / `ENGRAVE`) |
-| [panel_c_1u_wood_3mm.dxf](lasercut-wood-3mm/panel_c_1u_wood_3mm.dxf) | Panel C (1U, 5 dele: UCG-Fiber) | 1:1 DXF (`CUT` / `ENGRAVE`) |
-| [panel_d_1u_wood_3mm.dxf](lasercut-wood-3mm/panel_d_1u_wood_3mm.dxf) | Panel D (1U, 6 dele inkl. TX/RX-skillevæg: Data Diode) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_a_2u_wood_3mm_ark1.dxf](lasercut-wood-3mm/panel_a_2u_wood_3mm_ark1.dxf) | Panel A — Ark 1 (`572 × 303 mm`): `A1_Faceplate_2U`, `A2_Floor`, `A8_RPi_Mid_Shelf` | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_a_2u_wood_3mm_ark2.dxf](lasercut-wood-3mm/panel_a_2u_wood_3mm_ark2.dxf) | Panel A — Ark 2 (`575 × 252 mm`): `A5_Rear_Wall`, sidevægge `A3/A4`, skillevægge `A6/A7` | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_c_1u_wood_3mm.dxf](lasercut-wood-3mm/panel_c_1u_wood_3mm.dxf) | Panel C (`483 × 295 mm`, 1U, 5 dele: UCG-Fiber) | 1:1 DXF (`CUT` / `ENGRAVE`) |
+| [panel_d_1u_wood_3mm.dxf](lasercut-wood-3mm/panel_d_1u_wood_3mm.dxf) | Panel D (`483 × 295 mm`, 1U, 6 dele inkl. TX/RX-skillevæg: Data Diode) | 1:1 DXF (`CUT` / `ENGRAVE`) |
 | [kerf_test_comb_3mm.dxf](lasercut-wood-3mm/kerf_test_comb_3mm.dxf) | Kerf-testkam (2,60–3,20 mm slidsbredde + 3 mm testtap) | 1:1 DXF (`CUT` / `ENGRAVE`) |
 | [samlemanual_3mm_trae.pdf](lasercut-wood-3mm/samlemanual_3mm_trae.pdf) | Komplet trin-for-trin limfri samlemanual (LaTeX + TikZ) | PDF · [LaTeX (.tex)](lasercut-wood-3mm/samlemanual_3mm_trae.tex) |
 | [lasercut_wood_3mm_guide.pdf](lasercut-wood-3mm/lasercut_wood_3mm_guide.pdf) | A3-oversigtsark (2D laserskema & 3D samling) | PDF · [PNG](lasercut-wood-3mm/lasercut_wood_3mm_guide.png) |

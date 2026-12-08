@@ -14,8 +14,9 @@ Panels:
 NOTE: Panel B (4U DIN with 230V AC / 24V DC PSU + din-rail) is intentionally kept
 in sheet metal for electrical and thermal safety and is NOT exported in wood.
 
-Outputs in rack-cad/lasercut-wood-3mm/:
-  - panel_a_2u_wood_3mm.dxf
+Outputs in rack-cad/lasercut-wood-3mm/ (sized <= 580 x 355 mm for FLUX Beambox Pro 600 x 375 mm):
+  - panel_a_2u_wood_3mm_ark1.dxf
+  - panel_a_2u_wood_3mm_ark2.dxf
   - panel_c_1u_wood_3mm.dxf
   - panel_d_1u_wood_3mm.dxf
   - kerf_test_comb_3mm.dxf
@@ -1045,10 +1046,10 @@ def _dxf_add_slot(msp, cx: float, cy: float, length: float, height: float, layer
     msp.add_lwpolyline(pts_b, format="xyb", close=True, dxfattribs={"layer": layer})
 
 
-def layout_parts_for_sheet(parts: list[WoodPart2D], max_row_w: float = 890.0, gap: float = 16.0) -> list[tuple[WoodPart2D, float, float]]:
-    """Pack parts into rows with first-fit shelf packing for compact laser sheets."""
+def layout_parts_for_sheet(parts: list[WoodPart2D], max_row_w: float = 576.0, gap: float = 10.0) -> list[tuple[WoodPart2D, float, float]]:
+    """Pack parts into rows with first-fit shelf packing anchored cleanly at (0, 0) for Beambox Pro (600x375 mm)."""
     rows: list[tuple[float, float, list[tuple[WoodPart2D, float]]]] = []  # (used_w, row_h, [(part, x_start)])
-    margin = 12.0
+    margin = 0.0
     for p in parts:
         x0, _, x1, _ = p.bbox()
         pw = x1 - x0
@@ -1056,7 +1057,7 @@ def layout_parts_for_sheet(parts: list[WoodPart2D], max_row_w: float = 890.0, ga
         placed = False
         for idx, (used_w, row_h, items) in enumerate(rows):
             needed = pw if not items else gap + pw
-            if used_w + needed <= max_row_w - margin:
+            if used_w + needed <= max_row_w + 1e-6:
                 x_pos = margin if not items else used_w + gap
                 items.append((p, x_pos))
                 rows[idx] = (x_pos + pw, max(row_h, ph), items)
@@ -1075,7 +1076,7 @@ def layout_parts_for_sheet(parts: list[WoodPart2D], max_row_w: float = 890.0, ga
     return placements
 
 
-def export_panel_dxf(path: Path, title: str, parts: list[WoodPart2D], max_row_w: float = 900.0) -> list[tuple[WoodPart2D, float, float]]:
+def export_panel_dxf(path: Path, title: str, parts: list[WoodPart2D], max_row_w: float = 576.0) -> tuple[list[tuple[WoodPart2D, float, float]], float, float]:
     doc = ezdxf.new("R2010")
     doc.units = ezdxf.units.MM
     doc.layers.add("CUT", color=1)      # Red = laser cut through
@@ -1097,24 +1098,17 @@ def export_panel_dxf(path: Path, title: str, parts: list[WoodPart2D], max_row_w:
             elif isinstance(c, CircleCut):
                 msp.add_circle((c.cx + ox, c.cy + oy), radius=c.dia / 2.0, dxfattribs={"layer": "CUT"})
 
-        # Surface ENGRAVE labels & reference lines
+        # Surface ENGRAVE labels & reference lines (strictly inside each part so sheet bbox stays tight)
         for lbl in part.engrave_labels:
             t = msp.add_text(lbl.text, height=lbl.height, dxfattribs={"layer": "ENGRAVE", "rotation": lbl.rotation})
             t.set_placement((lbl.x + ox, lbl.y + oy), align=TextEntityAlignment.MIDDLE_CENTER)
         for ln in part.engrave_lines:
             msp.add_line((ln.x0 + ox, ln.y0 + oy), (ln.x1 + ox, ln.y1 + oy), dxfattribs={"layer": "ENGRAVE"})
 
-    # Sheet header text on ENGRAVE layer
-    max_y = max(p.bbox()[3] + oy for p, ox, oy in placements) + 10.0
-    hdr = msp.add_text(
-        f"{title} | 3.0 mm BIRK KRYDSFINER | KERF={KERF:.2f} mm (SLIDS {slot_w():.2f} mm) | SKALA 1:1 (MM) | RED=CUT, GREEN=ENGRAVE",
-        height=4.5,
-        dxfattribs={"layer": "ENGRAVE"},
-    )
-    hdr.set_placement((10.0, max_y), align=TextEntityAlignment.LEFT)
-
+    sheet_w = max(p.bbox()[2] + ox for p, ox, oy in placements) - min(p.bbox()[0] + ox for p, ox, oy in placements)
+    sheet_h = max(p.bbox()[3] + oy for p, ox, oy in placements) - min(p.bbox()[1] + oy for p, ox, oy in placements)
     doc.saveas(path)
-    return placements
+    return placements, sheet_w, sheet_h
 
 
 def export_kerf_test_comb_dxf(path: Path) -> None:
@@ -1211,38 +1205,42 @@ def _draw_3d_solid_mesh(ax, solid: Part.Shape, color: str, alpha: float = 0.88) 
 def render_guide(
     out_png: Path,
     out_pdf: Path,
-    panels_info: list[tuple[str, list[tuple[WoodPart2D, float, float]], list[Part.Shape], float]],
+    panels_info: list[tuple[str, list[tuple[str, list[tuple[WoodPart2D, float, float]]]], list[Part.Shape], float]],
 ) -> None:
     fig = plt.figure(figsize=(16.54, 11.69), dpi=200)  # A3 Landscape
     fig.patch.set_facecolor("#F7F6F2")
 
     fig.suptitle(
-        f"SYNERGYHUB RACK — 3.0 mm BIRKEKRYDSFINER, LIMFRI SAMLING (PANEL A, C & D | KERF = {KERF:.2f} mm)",
-        fontsize=15, fontweight="bold", color="#1E293B", y=0.975,
+        f"SYNERGYHUB RACK — 3.0 mm BIRKEKRYDSFINER, LIMFRI SAMLING (BEAMBOX PRO <= 580x355 mm | KERF = {KERF:.2f} mm)",
+        fontsize=14.5, fontweight="bold", color="#1E293B", y=0.975,
     )
     fig.text(
         0.5, 0.948,
         f"Roed = DXF CUT (indtrukne LUKKEDE slidser {slot_w():.2f} mm, tappe +{KERF:.2f} mm)  |  Groen = DXF ENGRAVE  |  "
-        f"4x M3x12 T-slidser pr. panel  |  Panel B (4U DIN 230V/24V) forbliver i staal/alu",
+        f"4x M3x12 T-slidser pr. panel  |  Panel B forbliver i staal/alu",
         ha="center", fontsize=9.5, color="#475569",
     )
 
     part_colors = ["#E8C99B", "#D9B382", "#CFA36E", "#C99A63", "#DEC08F", "#B88952", "#CCA06B", "#E2BB80"]
 
-    for row_idx, (title, placements, solids, tray_d) in enumerate(panels_info):
-        # Left 56%: 2D nested cut sheet
-        ax2d = fig.add_axes([0.04, 0.655 - row_idx * 0.285, 0.56, 0.24])
-        ax2d.set_facecolor("white")
-        for p, ox, oy in placements:
-            _draw_2d_part(ax2d, p, ox, oy)
-        max_x = max(p.bbox()[2] + ox for p, ox, oy in placements) + 20.0
-        max_y = max(p.bbox()[3] + oy for p, ox, oy in placements) + 22.0
-        ax2d.set_xlim(0, max_x)
-        ax2d.set_ylim(0, max_y)
-        ax2d.set_aspect("equal", adjustable="box")
-        ax2d.set_title(f"{title} — 2D Laserskema (mm)", fontsize=10, fontweight="bold", loc="left", color="#0F172A")
-        ax2d.tick_params(labelsize=7)
-        ax2d.grid(True, linestyle=":", alpha=0.35)
+    for row_idx, (title, sheet_groups, solids, tray_d) in enumerate(panels_info):
+        n_sheets = len(sheet_groups)
+        total_w = 0.56
+        gap_ax = 0.02 if n_sheets > 1 else 0.0
+        sub_w = (total_w - gap_ax * (n_sheets - 1)) / n_sheets
+        for s_idx, (sub_title, placements) in enumerate(sheet_groups):
+            ax2d = fig.add_axes([0.04 + s_idx * (sub_w + gap_ax), 0.655 - row_idx * 0.285, sub_w, 0.24])
+            ax2d.set_facecolor("white")
+            for p, ox, oy in placements:
+                _draw_2d_part(ax2d, p, ox, oy)
+            max_x = max(p.bbox()[2] + ox for p, ox, oy in placements) + 12.0
+            max_y = max(p.bbox()[3] + oy for p, ox, oy in placements) + 16.0
+            ax2d.set_xlim(-5.0, max_x)
+            ax2d.set_ylim(-5.0, max_y)
+            ax2d.set_aspect("equal", adjustable="box")
+            ax2d.set_title(sub_title, fontsize=9.2, fontweight="bold", loc="left", color="#0F172A")
+            ax2d.tick_params(labelsize=6.5)
+            ax2d.grid(True, linestyle=":", alpha=0.35)
 
         # Right 36%: 3D Isometric assembled view
         ax3d = fig.add_axes([0.62, 0.64 - row_idx * 0.285, 0.36, 0.265], projection="3d")
@@ -1285,18 +1283,41 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     specs = [
-        ("Panel A (2U - FG-30G + FS-108F + 2x RPi5)", "panel_a_2u_wood_3mm.dxf", "panel_a_wood_3mm_assembled.step", build_panel_a, PA_TRAY_D),
-        ("Panel C (1U - UCG-Fiber)", "panel_c_1u_wood_3mm.dxf", "panel_c_wood_3mm_assembled.step", build_panel_c, PC_TRAY_D),
-        ("Panel D (1U - Data Diode)", "panel_d_1u_wood_3mm.dxf", "panel_d_wood_3mm_assembled.step", build_panel_d, PD_TRAY_D),
+        (
+            "Panel A (2U - FG-30G + FS-108F + 2x RPi5)",
+            [
+                ("panel_a_2u_wood_3mm_ark1.dxf", ["A1_Faceplate_2U", "A2_Floor", "A8_RPi_Mid_Shelf"]),
+                ("panel_a_2u_wood_3mm_ark2.dxf", ["A5_Rear_Wall", "A3_Side_Left", "A4_Side_Right", "A6_Divider_Left", "A7_Divider_Right"]),
+            ],
+            "panel_a_wood_3mm_assembled.step",
+            build_panel_a,
+            PA_TRAY_D,
+        ),
+        (
+            "Panel C (1U - UCG-Fiber)",
+            [("panel_c_1u_wood_3mm.dxf", None)],
+            "panel_c_wood_3mm_assembled.step",
+            build_panel_c,
+            PC_TRAY_D,
+        ),
+        (
+            "Panel D (1U - Data Diode)",
+            [("panel_d_1u_wood_3mm.dxf", None)],
+            "panel_d_wood_3mm_assembled.step",
+            build_panel_d,
+            PD_TRAY_D,
+        ),
     ]
 
     panels_guide_data = []
     total_collisions = 0
     invalid_solids = 0
     web_errors = 0
+    max_sheet_w = 580.0
+    max_sheet_h = 355.0
 
-    for title, dxf_name, step_name, builder, tray_d in specs:
-        print(f"=== Building {title} (nominal 3D check + KERF={KERF:.2f} mm DXF) ===")
+    for title, dxf_sheets, step_name, builder, tray_d in specs:
+        print(f"=== Building {title} (nominal 3D check + KERF={KERF:.2f} mm DXF, max bed {max_sheet_w:.0f}x{max_sheet_h:.0f}) ===")
         # Nominal geometry (kerf=0.0) for 3D solid & 0-collision STEP assembly
         assembly_3d, _ = builder(kerf=0.0)
         world_solids: list[Part.Shape] = []
@@ -1329,9 +1350,10 @@ def main() -> None:
         comp.exportStep(str(step_path))
         print(f"  Wrote STEP: {step_path.name}")
 
-        # Kerf-compensated geometry (kerf=KERF) for 1:1 laser-cut DXF
+        # Kerf-compensated geometry (kerf=KERF) for 1:1 laser-cut DXF sheets
         assembly_dxf, _ = builder(kerf=KERF)
         parts_2d_dxf = [part2d for part2d, *_ in assembly_dxf]
+        by_name = {p.name: p for p in parts_2d_dxf}
         for p2d in parts_2d_dxf:
             n_err, m_edge, m_cc = audit_part_webs(p2d)
             web_errors += n_err
@@ -1347,11 +1369,17 @@ def main() -> None:
             print(f"  {p2d.name:20s}: side mortise <-> vent clear wood = {gap:.2f} mm")
             if gap < 6.0:
                 web_errors += 1
-        dxf_path = out_dir / dxf_name
-        placements = export_panel_dxf(dxf_path, title, parts_2d_dxf)
-        print(f"  Wrote DXF : {dxf_path.name} (KERF={KERF:.2f} mm, slot={slot_w():.2f} mm)")
 
-        panels_guide_data.append((title, placements, world_solids, tray_d))
+        sheet_groups = []
+        for dxf_name, part_names in dxf_sheets:
+            sheet_parts = parts_2d_dxf if part_names is None else [by_name[nm] for nm in part_names]
+            dxf_path = out_dir / dxf_name
+            placements, sw, sh = export_panel_dxf(dxf_path, title, sheet_parts)
+            print(f"  Wrote DXF : {dxf_name:32s} -> {sw:.1f} x {sh:.1f} mm (KERF={KERF:.2f}, slot={slot_w():.2f})")
+            assert sw <= max_sheet_w and sh <= max_sheet_h, f"{dxf_name} ({sw:.1f}x{sh:.1f}) exceeds {max_sheet_w}x{max_sheet_h}"
+            sheet_groups.append((f"{dxf_name} ({sw:.0f}x{sh:.0f} mm)", placements))
+
+        panels_guide_data.append((title, sheet_groups, world_solids, tray_d))
 
     # Export kerf test comb
     comb_path = out_dir / "kerf_test_comb_3mm.dxf"
